@@ -101,6 +101,26 @@ Meccanica voluta fin dall'inizio: aggiunge varietà logistica in modo realistico
   frame_count, line_length, letto dal Lua o usato per generarlo.
 - **Fatto quando:** un comando unico rigenera modelli, render e sprite sheet di un'entità.
 
+### Taratura della camera (2026-11-30)
+Rig comune in `tools/blender/camera_rig.py`; prova in `tools/blender/calibrate.py` con
+confronto `tools/sheets/compare_calibration.py` (output in `build/calibration/`).
+- **Unità:** 1 unità Blender = 1 casella; entità centrata nell'origine, terreno a z = 0;
+  64 px per casella, sprite usati con `scale = 0.5`.
+- **Camera:** ortografica da sud, **45°** sull'orizzonte, modello in proporzioni reali.
+  Misura: il coperchio rotondo del serbatoio vanilla appare largo 171 px e profondo
+  ~120 px, rapporto 0,70 ± 0,03 → 43–47°; i render a 40° e 50° si scostano a vista.
+  Le fonti della community indicano lo stesso valore (alcune entità vanilla sembrano più
+  vicine a 50–53°: da ricontrollare entità per entità).
+- **Griglia:** sullo schermo la griglia è quadrata, ma a 45° una profondità di 1 casella
+  appare di 0,71 caselle: il modello riempie la casella con profondità più altezza. Per
+  un'impronta che riempie la casella da sola si può usare `DEPTH_STRETCH = 1,41`.
+- **Sole:** da ovest, 10° verso nord, elevazione 40°. Stima dall'ombra del serbatoio
+  (si allunga ~1,9 caselle a est, quasi niente a sud); l'ombra dell'assembler 1 è meno
+  coerente. Da verificare confrontando la passata d'ombra della prima entità.
+- **Motori:** EEVEE per le prove rapide, Cycles su GPU Metal per i render finali.
+- **Ancora da fare:** passata d'ombra separata (catcher), passata glow, colore
+  "Standard" confermato a vista.
+
 ## Fase 3 — Le prime quattro entità (in quest'ordine)
 1. **assembling-machine-1** — animazione di lavoro (ventole che girano, pressa che sale e
    scende), ciclo di 16 frame. Sfrutta le simmetrie: 4 pale, quindi 90° per ciclo.
