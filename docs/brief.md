@@ -151,6 +151,33 @@ shift. Prova: `tools/blender/test_passes.py` (output in `build/passes/`).
    uscite); va lasciato per ultimo.
 - **Fatto quando:** le quattro entità usano solo grafica nostra e passano il ciclo di verifica.
 
+### assembling-machine-1, versione 1 (2026-11-30)
+Comando unico: `tools/build_entity.sh assembling-machine-1` (con `--preview` un solo
+frame e l'anteprima in `build/`). Modello in
+`tools/blender/entities/assembling_machine_1.py`, palette e materiali in
+`tools/blender/style.py`, sheet e `sprites.lua` da `tools/sheets/build_sheet.py`,
+collegamento in `data-final-fixes.lua` (sezione 4).
+- **Modello:** basamento in metallo scuro con banda di pericolo, corpo arancione alto
+  1,45 caselle con montanti d'acciaio, faccia sud con pannello HMI e griglia a 4
+  lamelle, piattaforma grigia con due ventole a 4 pale, pressa con testa a strisce,
+  torretta di stato verde. Prima versione con tetto tutto grigio scartata: la macchina
+  sembrava bianca e l'arancione identitario si perdeva.
+- **Animazione:** 16 frame, ventole a 90° per ciclo in versi opposti, pressa con moto
+  a coseno; `animation_speed = 0.25` per lo stesso ritmo del vanilla (un ciclo ogni 128
+  tick alla velocità della macchina 1).
+- **Layer:** colore 190×195 px, 16 frame su 2 righe; ombra 269×157 statica
+  (`repeat_count = 16`); glow 45×63 (schermo e torretta) in `working_visualisations`
+  con `fadeout`, quindi acceso solo mentre la macchina lavora.
+- **Render:** 16 frame più ombra e glow in 14 s (Cycles, GPU M4).
+- **Verifica in gioco** (scenario `tests/scenario/visual-check`, screenshot in
+  `script-output/visual-check/`): `--dump-data` passa; in partita la sagoma occupa la
+  casella 3×3 come il vanilla; ventole e pressa avanzano tra uno scatto e l'altro e si
+  fermano quando la macchina è piena; di notte restano accesi solo schermo e torretta
+  delle macchine al lavoro; a zoom normale (32 px/casella) ventole e pressa si leggono.
+- **Da fare:** colore della torretta legato allo stato (giallo/rosso, `status_colors`,
+  domanda aperta); ombra delle parti mobili (ora statica); icona dell'oggetto; test di
+  leggibilità 2 e 3 (silhouette e bianco e nero) non ancora fatti.
+
 ## Fase 4 — Scenario di test
 - Scenario in `tests/scenario/` che piazza le entità in tutte le direzioni, le fa lavorare e
   chiama `game.take_screenshot` a tick diversi (per controllare le animazioni).

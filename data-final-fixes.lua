@@ -168,3 +168,25 @@ for name in pairs(hidden_techs) do
   techs[name].enabled = false
   log(log_prefix .. "ricerca nascosta: " .. name)
 end
+
+---------------------------------------------------------------------------
+-- 4. Grafica delle entita: sprite generati da tools/ (vedi docs/brief.md).
+--    Ogni entita ha graphics/entity/<nome>/sprites.lua con i layer color,
+--    shadow e glow; qui si sostituiscono solo le immagini, non il gameplay.
+---------------------------------------------------------------------------
+local function sprites(name)
+  return require("graphics/entity/" .. name .. "/sprites")
+end
+
+do
+  local s = sprites("assembling-machine-1")
+  local am = data.raw["assembling-machine"]["assembling-machine-1"]
+  -- 16 frame per ciclo; 0,25 da il ritmo del vanilla (64 frame a velocita 1).
+  s.color.animation_speed = 0.25
+  s.shadow.animation_speed = 0.25
+  am.graphics_set.animation = {layers = {s.color, s.shadow}}
+  am.graphics_set.working_visualisations = {
+    {fadeout = true, animation = s.glow},
+  }
+  log(log_prefix .. "grafica nuova: assembling-machine-1")
+end

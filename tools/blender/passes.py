@@ -60,7 +60,8 @@ def _render(path):
     bpy.ops.render.render(write_still=True)
 
 
-def render_all(prefix, rig):
+def render_all(prefix, rig, kinds=("color", "shadow", "glow")):
+    """Rende le passate richieste in kinds e restituisce {passata: percorso}."""
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.render.film_transparent = True
@@ -81,25 +82,27 @@ def render_all(prefix, rig):
         sock = m.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"]
         full[m] = sock.default_value
         sock.default_value = full[m] * COLOR_PASS_EMISSION
-    _render(f"{prefix}_color.png")
+    if "color" in kinds:
+        _render(f"{prefix}_color.png")
+        outputs["color"] = f"{prefix}_color.png"
     for m, v in full.items():
         m.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = v
-    outputs["color"] = f"{prefix}_color.png"
 
     # 2. Ombra: l'entita e invisibile alla camera ma proietta ombra sul catcher;
     #    niente luce ambiente, cosi l'alpha misura solo l'ombra del sole.
-    ground.hide_render = False
-    for o in objects:
-        o.visible_camera = False
-    scene.world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.0
-    _render(f"{prefix}_shadow.png")
-    outputs["shadow"] = f"{prefix}_shadow.png"
-    for o in objects:
-        o.visible_camera = True
-    scene.world.node_tree.nodes["Background"].inputs["Strength"].default_value = world_strength
+    if "shadow" in kinds:
+        ground.hide_render = False
+        for o in objects:
+            o.visible_camera = False
+        scene.world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.0
+        _render(f"{prefix}_shadow.png")
+        outputs["shadow"] = f"{prefix}_shadow.png"
+        for o in objects:
+            o.visible_camera = True
+        scene.world.node_tree.nodes["Background"].inputs["Strength"].default_value = world_strength
 
     # 3. Glow: solo emissione, il resto dell'entita copre (holdout), nessuna luce.
-    if glow_objects:
+    if glow_objects and "glow" in kinds:
         ground.hide_render = True
         rig.sun.data.energy = 0.0
         scene.world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.0

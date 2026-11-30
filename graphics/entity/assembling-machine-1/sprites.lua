@@ -1,0 +1,38 @@
+-- Generato da tools/sheets/build_sheet.py per assembling-machine-1: non modificare a mano.
+return {
+  color = {
+    filename = "__industrial-reskin__/graphics/entity/assembling-machine-1/assembling-machine-1.png",
+    priority = "high",
+    width = 190,
+    height = 195,
+    shift = {0.0, 0.048437},
+    scale = 0.5,
+    frame_count = 16,
+    line_length = 8,
+  },
+  shadow = {
+    filename = "__industrial-reskin__/graphics/entity/assembling-machine-1/assembling-machine-1-shadow.png",
+    priority = "high",
+    width = 269,
+    height = 157,
+    shift = {0.648438, 0.720312},
+    scale = 0.5,
+    draw_as_shadow = true,
+    frame_count = 1,
+    line_length = 1,
+    repeat_count = 16,
+  },
+  glow = {
+    filename = "__industrial-reskin__/graphics/entity/assembling-machine-1/assembling-machine-1-glow.png",
+    priority = "high",
+    width = 45,
+    height = 63,
+    shift = {-0.773438, 0.470312},
+    scale = 0.5,
+    draw_as_glow = true,
+    blend_mode = "additive",
+    frame_count = 1,
+    line_length = 1,
+    repeat_count = 16,
+  },
+}
