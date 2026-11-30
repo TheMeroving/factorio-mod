@@ -2,3 +2,5 @@
 *.zip
 __pycache__/
 *.blend1
+tools/.venv/
+build/

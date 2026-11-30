@@ -28,6 +28,11 @@ visivi in `docs/reference/`.
 - Mod: `~/Library/Application Support/factorio/mods/` — il repository è collegato con un
   symlink `mods/industrial-reskin -> ~/src/factorio-mod`
 - Dump dei prototipi: `script-output/data-raw-dump.json` (prodotto da `--dump-data`)
+- Blender 5.3.0 (Homebrew): `/Applications/Blender.app/Contents/MacOS/Blender`, render
+  headless con `-b -P script.py -- argomenti`. Motori disponibili: `BLENDER_EEVEE`,
+  `CYCLES`, `BLENDER_WORKBENCH` (in 5.x non esiste più `BLENDER_EEVEE_NEXT`).
+- Python per gli strumenti: `tools/.venv/bin/python` (Pillow, da `tools/requirements.txt`;
+  ricreare con `python3 -m venv tools/.venv && tools/.venv/bin/pip install -r tools/requirements.txt`)
 - Log: `~/Library/Application Support/factorio/factorio-current.log`
 - Screenshot da script: `~/Library/Application Support/factorio/script-output/`
 
