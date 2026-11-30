@@ -47,7 +47,7 @@ def screen_y_per_world_z(elevation=None):
 
 def setup(width_tiles, height_tiles, center_shift=(0.0, 0.0), body_height=0.0,
           elevation=None, depth_stretch=None, sun_azimuth=None, sun_elevation=None,
-          engine="CYCLES", samples=64):
+          engine="CYCLES", samples=64, px_per_tile=PX_PER_TILE):
     """Crea camera, sole ed empty di allungamento nella scena corrente.
 
     width_tiles, height_tiles: dimensioni dell'immagine in caselle sullo schermo.
@@ -109,8 +109,9 @@ def setup(width_tiles, height_tiles, center_shift=(0.0, 0.0), body_height=0.0,
     # Render.
     r = scene.render
     r.engine = engine
-    r.resolution_x = round(width_tiles * PX_PER_TILE)
-    r.resolution_y = round(height_tiles * PX_PER_TILE)
+    # px_per_tile = 128 per i pezzi con scale = 0.25 (bracci degli inserter).
+    r.resolution_x = round(width_tiles * px_per_tile)
+    r.resolution_y = round(height_tiles * px_per_tile)
     r.resolution_percentage = 100
     r.film_transparent = True
     r.image_settings.file_format = "PNG"

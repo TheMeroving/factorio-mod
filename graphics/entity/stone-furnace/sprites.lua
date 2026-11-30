@@ -33,6 +33,10 @@ return {
     frame_count = 16,
     line_length = 8,
   },
+  icon = {
+    filename = "__industrial-reskin__/graphics/icons/stone-furnace.png",
+    size = 64,
+  },
   light = {
     filename = "__industrial-reskin__/graphics/entity/stone-furnace/stone-furnace-light.png",
     priority = "high",

@@ -38,12 +38,14 @@ def _as_shadow(im):
     return black
 
 
-def crop_layer(paths, frame_shift=(0.0, 0.0), kind="color"):
+def crop_layer(paths, frame_shift=(0.0, 0.0), kind="color", px_per_tile=PX_PER_TILE, crop=True):
     """Ritaglia i frame di un layer e restituisce (immagini, info).
 
     frame_shift: lo `center_shift` passato a camera_rig.setup(), cioe la posizione
     del centro del fotogramma rispetto al centro dell'entita (caselle, y in basso).
     kind: "color", "shadow" o "glow".
+    px_per_tile: 64 per scale = 0.5, 128 per scale = 0.25.
+    crop: False lascia la tela intera (pezzi con i giunti sui bordi, es. bracci).
     """
     images = [Image.open(p).convert("RGBA") for p in paths]
     if kind == "shadow":
@@ -52,22 +54,25 @@ def crop_layer(paths, frame_shift=(0.0, 0.0), kind="color"):
     box = _bbox(images, ALPHA_THRESHOLD[kind])
     if box is None:
         return [], None
-    x0 = max(box[0] - MARGIN, 0)
-    y0 = max(box[1] - MARGIN, 0)
-    x1 = min(box[2] + MARGIN, w)
-    y1 = min(box[3] + MARGIN, h)
+    if crop:
+        x0 = max(box[0] - MARGIN, 0)
+        y0 = max(box[1] - MARGIN, 0)
+        x1 = min(box[2] + MARGIN, w)
+        y1 = min(box[3] + MARGIN, h)
+    else:
+        x0, y0, x1, y1 = 0, 0, w, h
     cropped = [im.crop((x0, y0, x1, y1)) for im in images]
 
     # Centro dell'entita nel fotogramma, in pixel.
-    cx = w / 2 - frame_shift[0] * PX_PER_TILE
-    cy = h / 2 - frame_shift[1] * PX_PER_TILE
-    shift_x = ((x0 + x1) / 2 - cx) / PX_PER_TILE
-    shift_y = ((y0 + y1) / 2 - cy) / PX_PER_TILE
+    cx = w / 2 - frame_shift[0] * px_per_tile
+    cy = h / 2 - frame_shift[1] * px_per_tile
+    shift_x = ((x0 + x1) / 2 - cx) / px_per_tile
+    shift_y = ((y0 + y1) / 2 - cy) / px_per_tile
     info = {
         "width": x1 - x0,
         "height": y1 - y0,
         "shift": [round(shift_x, 6), round(shift_y, 6)],
-        "scale": 0.5,
+        "scale": 32 / px_per_tile,
     }
     if kind == "shadow":
         info["draw_as_shadow"] = True

@@ -35,4 +35,8 @@ return {
     line_length = 1,
     repeat_count = 32,
   },
+  icon = {
+    filename = "__industrial-reskin__/graphics/icons/assembling-machine-1.png",
+    size = 64,
+  },
 }

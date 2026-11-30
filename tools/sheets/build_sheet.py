@@ -64,23 +64,27 @@ def to_lua(value, indent=0):
     return repr(value)
 
 
-def main():
-    frames_dir, gfx_dir = sys.argv[1], sys.argv[2]
-    meta = json.load(open(os.path.join(frames_dir, "frames.json")))
-    name, fs = meta["name"], meta["frame_shift"]
-    os.makedirs(gfx_dir, exist_ok=True)
-    rel = os.path.relpath(gfx_dir, os.path.join(os.path.dirname(__file__), "..", ".."))
-    frame_count = len(meta["color"])
+def build_layers(part, file_stem, frames_dir, gfx_dir, rel):
+    """Ritaglia e assembla color/shadow/glow di un pezzo. Opzioni del pezzo:
+    frame_shift, px_per_tile (64), crop (True), shadow_from_color (False: l'ombra
+    e la sagoma del colore, per i pezzi che il gioco sposta da se, es. bracci)."""
+    fs = part.get("frame_shift", [0, 0])
+    ppt = part.get("px_per_tile", 64)
+    crop = part.get("crop", True)
+    frame_count = len(part["color"])
+    sources = {k: part.get(k, []) for k in ("color", "shadow", "glow")}
+    if part.get("shadow_from_color"):
+        sources["shadow"] = sources["color"]
     layers = {}
     for kind in ("color", "shadow", "glow"):
-        files = [os.path.join(frames_dir, f) for f in meta[kind]]
+        files = [os.path.join(frames_dir, f) for f in sources[kind]]
         if not files:
             continue
-        images, info = crop_layer(files, fs, kind)
+        images, info = crop_layer(files, fs, kind, px_per_tile=ppt, crop=crop)
         if info is None:
             continue
         img, cols = sheet(images, LINE_LENGTH)
-        filename = f"{name}{SUFFIX[kind]}.png"
+        filename = f"{file_stem}{SUFFIX[kind]}.png"
         img.save(os.path.join(gfx_dir, filename), optimize=True)
         layer = {"filename": f"__{MOD_NAME}__/{rel}/{filename}", "priority": "high"}
         layer.update(info)
@@ -89,7 +93,34 @@ def main():
         if len(images) == 1 and frame_count > 1:
             layer["repeat_count"] = frame_count
         layers[kind] = layer
-        print(kind, {k: v for k, v in layer.items() if k != "filename"})
+        print(file_stem, kind, {k: v for k, v in layer.items() if k != "filename"})
+    return layers
+
+
+def main():
+    frames_dir, gfx_dir = sys.argv[1], sys.argv[2]
+    meta = json.load(open(os.path.join(frames_dir, "frames.json")))
+    name = meta["name"]
+    os.makedirs(gfx_dir, exist_ok=True)
+    rel = os.path.relpath(gfx_dir, os.path.join(os.path.dirname(__file__), "..", ".."))
+    if "parts" in meta:
+        # Entita a pezzi (es. inserter): sprites.lua = {pezzo = {color, shadow, ...}}
+        layers = {pname: build_layers(part, f"{name}-{pname}", frames_dir, gfx_dir, rel)
+                  for pname, part in meta["parts"].items()}
+    else:
+        layers = build_layers(meta, name, frames_dir, gfx_dir, rel)
+
+    # Icona 64x64 (oggetto ed entita): render a 256 px ridotto con Lanczos.
+    if meta.get("icon"):
+        icons_dir = os.path.join(os.path.dirname(os.path.dirname(gfx_dir.rstrip("/"))), "icons")
+        os.makedirs(icons_dir, exist_ok=True)
+        img = Image.open(os.path.join(frames_dir, meta["icon"])).convert("RGBA")
+        img = img.resize((64, 64), Image.LANCZOS)
+        img.save(os.path.join(icons_dir, f"{name}.png"), optimize=True)
+        icon_rel = os.path.relpath(os.path.join(icons_dir, f"{name}.png"),
+                                   os.path.join(os.path.dirname(__file__), "..", ".."))
+        layers["icon"] = {"filename": f"__{MOD_NAME}__/{icon_rel}", "size": 64}
+        print("icon", icon_rel)
 
     # Luci sul terreno (draw_as_light): sfumatura radiale generata qui, non dal render.
     for light in meta.get("lights", []):

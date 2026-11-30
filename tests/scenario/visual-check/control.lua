@@ -7,12 +7,12 @@ local function setup(surface)
   surface.always_day = false
   surface.freeze_daytime = true
   surface.daytime = 0
-  local area = {{-20, -15}, {20, 15}}
+  local area = {{-20, -15}, {30, 15}}
   for _, e in pairs(surface.find_entities_filtered({area = area})) do
     if e.type ~= "character" then e.destroy() end
   end
   local tiles = {}
-  for x = -20, 20 do for y = -15, 15 do tiles[#tiles + 1] = {name = "landfill", position = {x, y}} end end
+  for x = -20, 30 do for y = -15, 15 do tiles[#tiles + 1] = {name = "landfill", position = {x, y}} end end
   surface.set_tiles(tiles)
 
   local force = game.forces.player
@@ -38,6 +38,29 @@ local function setup(surface)
       f.insert({name = "iron-ore", count = 50})
     end
   end
+  -- inserter nelle 4 direzioni: cassa piena dal lato di presa, vuota dal lato di rilascio
+  local dirs = {defines.direction.north, defines.direction.east, defines.direction.south, defines.direction.west}
+  for i, d in pairs(dirs) do
+    local pos = {x = 7.5 + (i - 1) * 4, y = 5.5}
+    local ins = surface.create_entity({name = "inserter", position = pos, direction = d, force = force})
+    local src = surface.create_entity({name = "iron-chest", position = ins.pickup_position, force = force})
+    src.insert({name = "iron-plate", count = 500})
+    surface.create_entity({name = "iron-chest", position = ins.drop_position, force = force})
+    helpers.write_file("visual-check/inserters.txt", string.format(
+      "direzione %d: presa (%.1f, %.1f), rilascio (%.1f, %.1f) rispetto al centro\n", d,
+      ins.pickup_position.x - pos.x, ins.pickup_position.y - pos.y,
+      ins.drop_position.x - pos.x, ins.drop_position.y - pos.y), true)
+  end
+  -- pali tra gli inserter (raggio di alimentazione 2,5: devono stare a meno di 2,5
+  -- caselle dagli inserter, altrimenti restano fermi)
+  for x = 9.5, 21.5, 4 do
+    surface.create_entity({name = "small-electric-pole", position = {x, 5.5}, force = force})
+  end
+  local eei2 = surface.create_entity({name = "electric-energy-interface", position = {25, 9}, force = force})
+  eei2.power_production = 1e9
+  eei2.electric_buffer_size = 1e9
+  surface.create_entity({name = "small-electric-pole", position = {23.5, 8.5}, force = force})
+  storage.inserters_ok = true
   -- contesto vanilla: cassa, inserter, nastro
   surface.create_entity({name = "iron-chest", position = {-4.5, 3.5}, force = force})
   surface.create_entity({name = "inserter", position = {-3.5, 3.5}, force = force, direction = defines.direction.east})
@@ -67,5 +90,40 @@ script.on_event(defines.events.on_tick, function()
   if t == 308 then shot("day-zoom2-c", 2, 0) end
   if t == 322 then shot("day-zoom1", 1, 0) end
   if t == 324 then shot("night-zoom2", 2, 0.5) end
-  if t == 340 then helpers.write_file("visual-check/done.txt", "ok") end
+  for k, tk in pairs({326, 331, 336, 341}) do
+    if t == tk then
+      game.take_screenshot({surface = game.surfaces[1], position = {x = 13.5, y = 5.5},
+        resolution = {x = 1200, y = 500}, zoom = 2, daytime = 0,
+        path = "visual-check/inserters-" .. k .. ".png", show_entity_info = false,
+        anti_alias = false, force_render = true})
+    end
+  end
+  -- Icone: inventario aperto (tasto E), ricette sbloccate, barra rapida.
+  if t == 344 then
+    local p = game.get_player(1)
+    for _, name in pairs({"assembling-machine-1", "stone-furnace", "inserter"}) do
+      p.insert({name = name, count = 20})
+      p.force.recipes[name].enabled = true
+    end
+    -- In 2.1 la firma e (pagina, slot, oggetto); pcall per non fermare lo scenario
+    -- se cambia ancora: l'errore finisce nel resoconto.
+    for i, name in pairs({"assembling-machine-1", "stone-furnace", "inserter"}) do
+      local ok, err = pcall(p.set_quick_bar_slot, 1, i, name)
+      if not ok then helpers.write_file("visual-check/errors.txt", tostring(err) .. "\n", true) end
+    end
+    p.opened = defines.gui_type.controller
+  end
+  if t == 348 then
+    game.take_screenshot({player = game.get_player(1), show_gui = true,
+      resolution = {x = 1920, y = 1080}, path = "visual-check/gui-inventory.png",
+      force_render = true})
+  end
+  -- Sequenza per la GIF degli inserter: uno scatto ogni 2 tick per 2 secondi.
+  if t >= 370 and t < 490 and (t - 370) % 2 == 0 then
+    game.take_screenshot({surface = game.surfaces[1], position = {x = 13.5, y = 5.6},
+      resolution = {x = 1040, y = 260}, zoom = 2, daytime = 0,
+      path = string.format("visual-check/seq/ins-%03d.png", (t - 370) / 2),
+      show_entity_info = false, anti_alias = true, force_render = true})
+  end
+  if t == 500 then helpers.write_file("visual-check/done.txt", "ok") end
 end)

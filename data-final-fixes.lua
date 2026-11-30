@@ -211,3 +211,65 @@ do
   end
   log(log_prefix .. "grafica nuova: stone-furnace")
 end
+
+do
+  local s = sprites("inserter")
+  local ins = data.raw["inserter"]["inserter"]
+  -- I pezzi dell'inserter sono Sprite semplici, non animazioni: si tengono solo i
+  -- campi validi. La base e un foglio a 4 direzioni (nord, est, sud, ovest).
+  local function sprite(l, extra)
+    local out = {filename = l.filename, priority = l.priority, width = l.width,
+                 height = l.height, shift = l.shift, scale = l.scale,
+                 draw_as_shadow = l.draw_as_shadow}
+    for k, v in pairs(extra or {}) do out[k] = v end
+    return out
+  end
+  ins.platform_picture = {sheets = {
+    sprite(s.platform.color, {frames = 4}),
+    sprite(s.platform.shadow, {frames = 4}),
+  }}
+  ins.hand_base_picture = sprite(s.hand_base.color)
+  ins.hand_open_picture = sprite(s.hand_open.color)
+  ins.hand_closed_picture = sprite(s.hand_closed.color)
+  ins.hand_base_shadow = sprite(s.hand_base.shadow)
+  ins.hand_open_shadow = sprite(s.hand_open.shadow)
+  ins.hand_closed_shadow = sprite(s.hand_closed.shadow)
+  log(log_prefix .. "grafica nuova: inserter")
+end
+
+---------------------------------------------------------------------------
+-- 5. Icone (64x64) per oggetto ed entita; le ricette senza icona propria
+--    usano quella del prodotto.
+---------------------------------------------------------------------------
+local function set_icon(proto, icon)
+  if proto and icon then
+    proto.icon = icon.filename
+    proto.icon_size = icon.size
+    proto.icons = nil
+  end
+end
+
+for _, entry in pairs({
+  {"assembling-machine-1", "assembling-machine"},
+  {"stone-furnace", "furnace"},
+  {"inserter", "inserter"},
+}) do
+  local name, entity_type = entry[1], entry[2]
+  local icon = sprites(name).icon
+  set_icon(data.raw["item"][name], icon)
+  set_icon(data.raw[entity_type][name], icon)
+end
+log(log_prefix .. "icone nuove: assembling-machine-1, stone-furnace, inserter")
+
+---------------------------------------------------------------------------
+-- 6. Icone delle schede del menu (item-group, 128x128), generate da
+--    tools/sheets/group_icons.py. Le altre schede restano vanilla per ora.
+---------------------------------------------------------------------------
+for _, group in pairs({"production"}) do
+  local g = data.raw["item-group"][group]
+  if g then
+    g.icon = "__industrial-reskin__/graphics/item-group/" .. group .. ".png"
+    g.icon_size = 128
+    g.icons = nil
+  end
+end

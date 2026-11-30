@@ -205,6 +205,64 @@ Comando: `tools/build_entity.sh stone-furnace`. Modello in
   fuoco solo nelle accese, luce arancione sul terreno di notte, sagoma dentro la casella
   2×2.
 
+### inserter, versione 1 (2026-12-01)
+Comando: `tools/build_entity.sh inserter`. Modello in `tools/blender/entities/inserter.py`.
+Entità a pezzi: `frames.json` ha `parts`, e `build_sheet.py` genera un sheet per pezzo
+(`sprites.lua` = `{platform = {...}, hand_base = {...}, ...}`).
+- **Base** (`platform_picture`, foglio a 4 direzioni, colore + ombra, 64 px/casella):
+  piastra scura, piatto girevole arancione, disco d'acciaio, lingua a strisce sul lato di
+  presa. **Attenzione:** nel frame della direzione nord (presa a nord) la lingua va messa a
+  sud del modello; verificato in gioco leggendo `pickup_position` delle 4 direzioni (prima
+  prova con la lingua a nord: compariva dal lato di rilascio).
+- **Braccio e pinza** (`hand_base`, `hand_open`, `hand_closed`): vista dall'alto, 128
+  px/casella, `scale = 0.25`, tele intere senza ritaglio (i giunti stanno ai bordi come nel
+  vanilla) ma larghe il 35% in più: 44×136 e 84×164 px. Arancioni con giunti d'acciaio,
+  finestra scura sull'avambraccio, dita d'acciaio con punta gialla. Ombre = sagoma nera del
+  colore (`shadow_from_color`), lo spostamento lo fa il gioco.
+- **Aggancio dei pezzi** (misurato in gioco sostituendo braccio e pinza con sprite
+  marcatori colorati): il bordo inferiore della tela del braccio sta sul centro della base,
+  il bordo superiore sul gomito; la tela della pinza va dal gomito (bordo inferiore) alla
+  punta (bordo superiore); il gioco allunga le tele per coprire le distanze. Quindi barre
+  da bordo a bordo, spalla centrata sul bordo inferiore, gomito diviso in due mezzi dischi
+  centrati sui bordi che si uniscono. La prima versione aveva i giunti 17-22 px dentro le
+  tele: braccio fuori centro rispetto alla base e gomito spezzato (segnalato dall'utente).
+- **Verifica in gioco:** 4 inserter con cassa piena sul lato di presa e cassa vuota sul lato
+  di rilascio; sequenza di 60 scatti ogni 2 tick, confrontando solo l'area di ciascun
+  inserter: il braccio si muove in 59 intervalli su 59 in tutte e 4 le direzioni.
+  **Errore di verifica corretto:** nella prima prova i pali stavano a 3 caselle dagli
+  inserter (il palo piccolo alimenta fino a 2,5) e gli inserter erano fermi; le differenze
+  tra gli scatti venivano da fumo e icone, perché confrontavo l'immagine intera.
+
+### Scenario vetrina (2026-12-01)
+`tests/scenario/showcase`, collegato in `~/Library/Application Support/factorio/scenarios/`:
+dal menu del gioco Gioca > Scenari > showcase, oppure `factorio --load-scenario showcase`.
+Quattro file minerale+carbone → fornace → assembler (ingranaggi) → uscita, una fila con
+assembler alimentato direttamente con piastre, un nastro con inserter alle estremità; casse
+infinite in ingresso e in uscita, ciclo giorno/notte normale, pavimento in cemento.
+Autocontrollo 10 s dopo la costruzione (`script-output/showcase-status.txt` e
+`showcase-check.png`): fornaci al lavoro, 12 inserter su 16 al lavoro, assembler a
+intermittenza perché un inserter solo non tiene il loro ritmo.
+**Attenzione:** `on_nth_tick(n)` scatta anche al tick 0, prima di qualunque simulazione;
+per un controllo "dopo N secondi" si usa il tick di costruzione salvato in `storage`.
+
+### Icone (2026-12-01)
+`tools/blender/icon.py` rende l'entità a 256 px con la stessa vista del gioco, inquadrata
+sui vertici del modello e con le parti emissive accese (compresa la fiamma); `build_sheet.py`
+la riduce a 64×64 in `graphics/icons/<nome>.png`; `data-final-fixes.lua` (sezione 5) la
+assegna all'oggetto e all'entità (la ricetta usa quella del prodotto). Per l'inserter c'è
+una posa 3D apposta (braccio alzato, pinza aperta).
+- **Verifica in gioco** (screenshot con interfaccia `visual-check/gui-inventory.png`):
+  icone nuove nell'inventario (E), nella ricetta dell'inserter nel menu di crafting e
+  nella barra rapida; leggibili anche a 32 px.
+- **Schede del menu** (prototipi `item-group`, 128×128): `tools/sheets/group_icons.py`
+  riduce a 128 px il render dell'icona di un'entità; `data-final-fixes.lua` (sezione 6).
+  Fatta **Produzione** (nostro assembler), verificata nel menu E (segnalata dall'utente:
+  mostrava ancora l'assembler vanilla). Ancora vanilla: Logistica (inserter e nastro
+  vanilla: da rifare quando ci sarà il nostro nastro), Intermedi, Combattimento.
+- **Da decidere:** la scheda "combattimento" resta visibile perché contiene oggetti
+  ancora disponibili (granata, lanciarazzi, armature, ecc.).
+- **API 2.1:** `LuaPlayer.set_quick_bar_slot(pagina, slot, oggetto)` (tre argomenti).
+
 ## Fase 4 — Scenario di test
 - Scenario in `tests/scenario/` che piazza le entità in tutte le direzioni, le fa lavorare e
   chiama `game.take_screenshot` a tick diversi (per controllare le animazioni).

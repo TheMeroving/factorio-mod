@@ -21,6 +21,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 import camera_rig  # noqa: E402
 import passes  # noqa: E402
 import style  # noqa: E402
+import icon  # noqa: E402
 
 ARGS = sys.argv[sys.argv.index("--") + 1:]
 OUT = ARGS[0]
@@ -167,6 +168,8 @@ def main():
         for k, path in out.items():
             meta[k].append(os.path.basename(path))
         print("FRAME", f, out)
+    icon.render(os.path.join(OUT, "icon.png"), rig)
+    meta["icon"] = "icon.png"
     with open(os.path.join(OUT, "frames.json"), "w") as fh:
         json.dump(meta, fh, indent=2)
 
