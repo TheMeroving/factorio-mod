@@ -1,0 +1,9 @@
+{
+  "name": "industrial-reskin",
+  "version": "0.0.1",
+  "title": "Industrial Reskin",
+  "author": "meroving",
+  "description": "Grafica industriale dettagliata a 64 px per tile, gioco pacifico e senza personaggio.",
+  "factorio_version": "2.1",
+  "dependencies": ["base >= 2.1.0", "? space-age"]
+}
