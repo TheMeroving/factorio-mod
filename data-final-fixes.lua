@@ -181,9 +181,11 @@ end
 do
   local s = sprites("assembling-machine-1")
   local am = data.raw["assembling-machine"]["assembling-machine-1"]
-  -- 16 frame per ciclo; 0,25 da il ritmo del vanilla (64 frame a velocita 1).
-  s.color.animation_speed = 0.25
-  s.shadow.animation_speed = 0.25
+  -- Stesso ritmo del vanilla (64 frame a velocita 1): un ciclo ogni 128 tick alla
+  -- velocita della macchina 1, qualunque sia il numero di frame generati.
+  local speed = s.color.frame_count / 64
+  s.color.animation_speed = speed
+  s.shadow.animation_speed = speed
   am.graphics_set.animation = {layers = {s.color, s.shadow}}
   am.graphics_set.working_visualisations = {
     {fadeout = true, animation = s.glow},

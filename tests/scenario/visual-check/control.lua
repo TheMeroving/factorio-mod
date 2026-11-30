@@ -55,8 +55,8 @@ script.on_event(defines.events.on_tick, function()
   if not storage.start then return end
   local t = game.tick - storage.start
   if t == 300 then shot("day-zoom2-a", 2, 0) end
-  if t == 310 then shot("day-zoom2-b", 2, 0) end
-  if t == 320 then shot("day-zoom2-c", 2, 0) end
+  if t == 304 then shot("day-zoom2-b", 2, 0) end
+  if t == 308 then shot("day-zoom2-c", 2, 0) end
   if t == 322 then shot("day-zoom1", 1, 0) end
   if t == 324 then shot("night-zoom2", 2, 0.5) end
   if t == 340 then helpers.write_file("visual-check/done.txt", "ok") end

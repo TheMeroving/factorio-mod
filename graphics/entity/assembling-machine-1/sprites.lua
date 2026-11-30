@@ -7,7 +7,7 @@ return {
     height = 195,
     shift = {0.0, 0.048437},
     scale = 0.5,
-    frame_count = 16,
+    frame_count = 32,
     line_length = 8,
   },
   shadow = {
@@ -20,7 +20,7 @@ return {
     draw_as_shadow = true,
     frame_count = 1,
     line_length = 1,
-    repeat_count = 16,
+    repeat_count = 32,
   },
   glow = {
     filename = "__industrial-reskin__/graphics/entity/assembling-machine-1/assembling-machine-1-glow.png",
@@ -33,6 +33,6 @@ return {
     blend_mode = "additive",
     frame_count = 1,
     line_length = 1,
-    repeat_count = 16,
+    repeat_count = 32,
   },
 }

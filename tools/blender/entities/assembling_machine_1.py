@@ -4,9 +4,11 @@
 
 Gerarchia dei volumi (guida di stile, 4): basamento scuro, corpo arancione, tetto
 chiaro con gli elementi funzionali. Silhouette: due ventole e la pressa sul tetto.
-Animazione (guida 6): 16 frame; le ventole a 4 pale girano di 90 gradi per ciclo,
-quindi il ciclo si chiude senza scatti; la pressa sale e scende con accelerazione
-e rallentamento (coseno).
+Animazione (guida 6): 32 frame; le ventole fanno FAN_TURNS giri completi per ciclo
+(22,5 gradi per frame: sotto i 45 gradi, quindi il verso di rotazione resta chiaro
+anche con 4 pale), in versi opposti; una pala ha la punta gialla perche l'occhio
+colga la rotazione. La pressa sale e scende una volta per ciclo con accelerazione e
+rallentamento (coseno).
 """
 
 import json
@@ -29,7 +31,9 @@ PREVIEW = "--preview" in ARGS
 os.makedirs(OUT, exist_ok=True)
 
 NAME = "assembling-machine-1"
-FRAMES = 1 if PREVIEW else 16
+CYCLE_FRAMES = 32
+FRAMES = 1 if PREVIEW else CYCLE_FRAMES
+FAN_TURNS = 2                        # giri completi delle ventole per ciclo
 FRAME_W, FRAME_H = 4.5, 4.5          # caselle; abbastanza per l'ombra verso est
 FRAME_SHIFT = (0.5, -0.1)
 BODY_HEIGHT = 1.5                    # altezza del corpo principale (centratura)
@@ -136,11 +140,16 @@ def build(rig):
         pivot.name = f"fan_pivot_{i}"
         blade_len = FAN_R - 0.1
         for b in range(4):
-            blade = box(f"fan_{i}_blade_{b}", (blade_len, 0.13, 0.03), (0, 0, 0), steel, rig,
+            # pale chiare e larghe: contrastano con il pozzo scuro (test di leggibilita)
+            blade = box(f"fan_{i}_blade_{b}", (blade_len, 0.16, 0.03), (0, 0, 0), grey, rig,
                         bevel=0.012)
             # la pala parte dal mozzo: si sposta la mesh di mezza lunghezza lungo X
             blade.data.transform(Matrix.Translation((blade_len / 2, 0, 0)))
             attach(blade, pivot, (0, 0, 0), (math.radians(14), 0, math.radians(90 * b)))
+            if b == 0:
+                tip = box(f"fan_{i}_tip", (0.09, 0.17, 0.035), (0, 0, 0),
+                          style.paint("hazard_yellow"), rig, bevel=0.01)
+                attach(tip, blade, (blade_len - 0.05, 0, 0.002))
         hub = cylinder(f"fan_hub_{i}", 0.08, 0.06, (0, 0, 0), orange, rig, bevel=0.015)
         attach(hub, pivot, (0, 0, 0.02))
         fans.append(pivot)
@@ -169,10 +178,10 @@ def build(rig):
 
 
 def animate(fans, press, frame):
-    t = frame / 16
+    t = frame / CYCLE_FRAMES
     for i, pivot in enumerate(fans):
         direction = 1 if i == 0 else -1
-        pivot.rotation_euler = (0, 0, direction * math.radians(90) * t)
+        pivot.rotation_euler = (0, 0, direction * 2 * math.pi * FAN_TURNS * t)
     press.location.z = BODY_TOP + 0.16 - PRESS_TRAVEL * (1 - math.cos(2 * math.pi * t)) / 2
 
 

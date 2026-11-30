@@ -162,13 +162,18 @@ collegamento in `data-final-fixes.lua` (sezione 4).
   lamelle, piattaforma grigia con due ventole a 4 pale, pressa con testa a strisce,
   torretta di stato verde. Prima versione con tetto tutto grigio scartata: la macchina
   sembrava bianca e l'arancione identitario si perdeva.
-- **Animazione:** 16 frame, ventole a 90° per ciclo in versi opposti, pressa con moto
-  a coseno; `animation_speed = 0.25` per lo stesso ritmo del vanilla (un ciclo ogni 128
-  tick alla velocità della macchina 1).
-- **Layer:** colore 190×195 px, 16 frame su 2 righe; ombra 269×157 statica
-  (`repeat_count = 16`); glow 45×63 (schermo e torretta) in `working_visualisations`
+- **Animazione:** 32 frame; ventole con 2 giri completi per ciclo (22,5° per frame, circa
+  1 giro al secondo) in versi opposti, pale grigio chiaro larghe 0,16 con la punta gialla
+  su una pala sola; pressa con moto a coseno, un colpo per ciclo. `animation_speed` =
+  frame/64, cioè lo stesso ritmo del vanilla (un ciclo ogni 128 tick alla velocità della
+  macchina 1). La prima versione (16 frame, 90° per ciclo, pale d'acciaio) era lenta,
+  scattosa e poco visibile: segnalato dall'utente il 2026-11-30.
+- **Prestazioni:** sheet colore 1520×780 (4,7 MB in memoria grafica) contro 5,8 MB del
+  vanilla (64 frame più base); 2 layer per macchina più il glow quando lavora, contro 3.
+- **Layer:** colore 190×195 px, 32 frame su 4 righe; ombra 269×157 statica
+  (`repeat_count = 32`); glow 45×63 (schermo e torretta) in `working_visualisations`
   con `fadeout`, quindi acceso solo mentre la macchina lavora.
-- **Render:** 16 frame più ombra e glow in 14 s (Cycles, GPU M4).
+- **Render:** 32 frame più ombra e glow in circa 25 s (Cycles, GPU M4).
 - **Verifica in gioco** (scenario `tests/scenario/visual-check`, screenshot in
   `script-output/visual-check/`): `--dump-data` passa; in partita la sagoma occupa la
   casella 3×3 come il vanilla; ventole e pressa avanzano tra uno scatto e l'altro e si
