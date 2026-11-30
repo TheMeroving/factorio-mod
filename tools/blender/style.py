@@ -135,3 +135,96 @@ def glow(color_key):
     if _cached(name):
         return _cached(name)
     return passes.make_glow_material(name, srgb_to_linear(PALETTE[color_key]))
+
+
+def refractory():
+    """Blocchi refrattari di cemento: lastre grandi separate da giunti scuri
+    (guida 3: cemento opaco con leggera variazione, lastre separate da giunti).
+    Blocchi da 0,32 x 0,16 caselle: a 64 px sono 20 x 10 px, giunti di ~2 px."""
+    if _cached("refractory"):
+        return _cached("refractory")
+    mat, bsdf = _principled("refractory", PALETTE["concrete"], metallic=0.0, roughness=0.85)
+    nt = mat.node_tree
+    coord = nt.nodes.new("ShaderNodeTexCoord")
+    brick = nt.nodes.new("ShaderNodeTexBrick")
+    brick.inputs["Scale"].default_value = 1.0
+    brick.inputs["Brick Width"].default_value = 0.32
+    brick.inputs["Row Height"].default_value = 0.16
+    brick.inputs["Mortar Size"].default_value = 0.025
+    base = srgb_to_linear(PALETTE["concrete"])
+    brick.inputs["Color1"].default_value = (*base, 1)
+    brick.inputs["Color2"].default_value = (*(c * 0.86 for c in base), 1)
+    brick.inputs["Mortar"].default_value = (*(c * 0.5 for c in base), 1)
+    # coordinate: X+Y lungo le facce verticali, Z in altezza
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    add = nt.nodes.new("ShaderNodeMath"); add.operation = "ADD"
+    comb = nt.nodes.new("ShaderNodeCombineXYZ")
+    nt.links.new(coord.outputs["Object"], sep.inputs["Vector"])
+    nt.links.new(sep.outputs["X"], add.inputs[0])
+    nt.links.new(sep.outputs["Y"], add.inputs[1])
+    nt.links.new(add.outputs[0], comb.inputs["X"])
+    nt.links.new(sep.outputs["Z"], comb.inputs["Y"])
+    nt.links.new(comb.outputs["Vector"], brick.inputs["Vector"])
+    nt.links.new(brick.outputs["Color"], bsdf.inputs["Base Color"])
+    return mat
+
+
+def fire(name="fire"):
+    """Fiamma: solo glow (non si vede nella passata colore), colore da #ff6a10 al
+    giallo. Il nodo Value "phase" (0..1) si anima: il rumore 4D percorre un cerchio
+    e alla fase 1 torna identico alla fase 0, quindi il ciclo si chiude senza scatti."""
+    if _cached(name):
+        return _cached(name)
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    for n in list(nt.nodes):
+        if n.type == "BSDF_PRINCIPLED":
+            nt.nodes.remove(n)
+    out = nt.nodes["Material Output"]
+    coord = nt.nodes.new("ShaderNodeTexCoord")
+    phase = nt.nodes.new("ShaderNodeValue"); phase.name = "phase"
+    tau = nt.nodes.new("ShaderNodeMath"); tau.operation = "MULTIPLY"
+    tau.inputs[1].default_value = 6.283185
+    cos = nt.nodes.new("ShaderNodeMath"); cos.operation = "COSINE"
+    sin = nt.nodes.new("ShaderNodeMath"); sin.operation = "SINE"
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    comb = nt.nodes.new("ShaderNodeCombineXYZ")
+    noise = nt.nodes.new("ShaderNodeTexNoise")
+    noise.noise_dimensions = "4D"
+    noise.inputs["Scale"].default_value = 3.5
+    noise.inputs["Detail"].default_value = 3.0
+    # fiamma piu viva in basso: gradiente verticale moltiplicato sul rumore
+    grad = nt.nodes.new("ShaderNodeMapRange")
+    grad.inputs["From Min"].default_value = 0.0
+    grad.inputs["From Max"].default_value = 0.5
+    grad.inputs["To Min"].default_value = 1.0
+    grad.inputs["To Max"].default_value = 0.15
+    mul = nt.nodes.new("ShaderNodeMath"); mul.operation = "MULTIPLY"
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position = 0.25
+    ramp.color_ramp.elements[0].color = (0, 0, 0, 1)
+    ramp.color_ramp.elements[1].position = 0.75
+    ramp.color_ramp.elements[1].color = (1.0, 0.75, 0.2, 1)
+    mid = ramp.color_ramp.elements.new(0.45)
+    mid.color = (*srgb_to_linear(PALETTE["glow_hot"]), 1)
+    emit = nt.nodes.new("ShaderNodeEmission")
+    emit.inputs["Strength"].default_value = 1.0
+    nt.links.new(phase.outputs[0], tau.inputs[0])
+    nt.links.new(tau.outputs[0], cos.inputs[0])
+    nt.links.new(tau.outputs[0], sin.inputs[0])
+    nt.links.new(coord.outputs["Object"], sep.inputs["Vector"])
+    nt.links.new(sep.outputs["X"], comb.inputs["X"])
+    nt.links.new(sep.outputs["Z"], comb.inputs["Y"])
+    nt.links.new(cos.outputs[0], comb.inputs["Z"])
+    nt.links.new(comb.outputs["Vector"], noise.inputs["Vector"])
+    nt.links.new(sin.outputs[0], noise.inputs["W"])
+    nt.links.new(sep.outputs["Z"], grad.inputs["Value"])
+    nt.links.new(noise.outputs["Fac"], mul.inputs[0])
+    nt.links.new(grad.outputs["Result"], mul.inputs[1])
+    nt.links.new(mul.outputs[0], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], emit.inputs["Color"])
+    nt.links.new(emit.outputs["Emission"], out.inputs["Surface"])
+    mat["glow"] = True
+    mat["glow_only"] = True
+    return mat

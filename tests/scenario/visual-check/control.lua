@@ -1,7 +1,7 @@
 -- Scenario di prova visiva: piazza le entita, le fa lavorare e scatta screenshot
 -- in script-output/visual-check/. Scrive visual-check/done.txt alla fine.
 
-local CENTER = {x = 0.5, y = 0.5}
+local CENTER = {x = 0.5, y = 2}
 
 local function setup(surface)
   surface.always_day = false
@@ -30,6 +30,14 @@ local function setup(surface)
     surface.create_entity({name = "small-electric-pole", position = {x + 0.5, 1.5}, force = force})
   end
   surface.create_entity({name = "assembling-machine-1", position = {8.5, -0.5}, force = force})
+  -- fornaci: tre accese (carbone + minerale), una spenta
+  for i, x in pairs({-7, -4, -1, 3}) do
+    local f = surface.create_entity({name = "stone-furnace", position = {x, 7}, force = force})
+    if i <= 3 then
+      f.insert({name = "coal", count = 50})
+      f.insert({name = "iron-ore", count = 50})
+    end
+  end
   -- contesto vanilla: cassa, inserter, nastro
   surface.create_entity({name = "iron-chest", position = {-4.5, 3.5}, force = force})
   surface.create_entity({name = "inserter", position = {-3.5, 3.5}, force = force, direction = defines.direction.east})

@@ -183,6 +183,28 @@ collegamento in `data-final-fixes.lua` (sezione 4).
   domanda aperta); ombra delle parti mobili (ora statica); icona dell'oggetto; test di
   leggibilità 2 e 3 (silhouette e bianco e nero) non ancora fatti.
 
+### stone-furnace, versione 1 (2026-11-30)
+Comando: `tools/build_entity.sh stone-furnace`. Modello in
+`tools/blender/entities/stone_furnace.py`.
+- **Modello:** basamento scuro, corpo in blocchi refrattari di cemento (materiale
+  `refractory`, blocchi 0,32×0,16 con giunti), fasce d'acciaio arancioni in basso e in
+  alto, cornice arancione della bocca, copertura grigio chiaro, camino d'acciaio a
+  nord-est con fascia arancione (silhouette). Prima prova con copertura e giunti scuri
+  scartata: la fornace sembrava nera.
+- **Fiamma:** materiale `fire` solo glow (`glow_only`: non compare nella passata colore e
+  non fa ombra, quindi a fornace spenta la bocca è scura); rumore 4D che percorre un
+  cerchio, 16 frame in ciclo chiuso, da `#ff6a10` al giallo; un piano verticale nella
+  bocca più un letto di braci orizzontale, che a 45° è la parte più visibile. Prima prova
+  con bocca profonda 0,38: della fiamma si vedeva una riga.
+- **Layer:** colore 123×157 statico, ombra 191×96, glow 45×22 a 16 frame
+  (`animation_speed = 0.5`, effetto `flicker`), luce sul terreno 281×281 generata
+  (`draw_as_light`, sfumatura radiale, niente sprite vanilla).
+- **Fumo:** spostato alla bocca del nostro camino, (0,42, -1,22); non ancora verificato a
+  vista.
+- **Verifica in gioco:** tre fornaci accese e una spenta nello scenario `visual-check`:
+  fuoco solo nelle accese, luce arancione sul terreno di notte, sagoma dentro la casella
+  2×2.
+
 ## Fase 4 — Scenario di test
 - Scenario in `tests/scenario/` che piazza le entità in tutte le direzioni, le fa lavorare e
   chiama `game.take_screenshot` a tick diversi (per controllare le animazioni).

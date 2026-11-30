@@ -192,3 +192,22 @@ do
   }
   log(log_prefix .. "grafica nuova: assembling-machine-1")
 end
+
+do
+  local s = sprites("stone-furnace")
+  local furnace = data.raw["furnace"]["stone-furnace"]
+  -- Corpo statico; fiamma (16 frame) e luce sul terreno solo mentre lavora,
+  -- con il tremolio del vanilla.
+  s.glow.animation_speed = 0.5
+  furnace.graphics_set.animation = {layers = {s.color, s.shadow}}
+  furnace.graphics_set.working_visualisations = {
+    {fadeout = true, effect = "flicker", animation = s.glow},
+    {fadeout = true, effect = "flicker", animation = s.light},
+  }
+  -- Il fumo esce dalla bocca del nostro camino (nord-est): x = 0,42; y sullo schermo
+  -- = -(0,38 * sin45 + (1,85 - 0,5) * cos45) = -1,22 con la centratura a meta corpo.
+  for _, smoke in pairs(furnace.energy_source.smoke or {}) do
+    smoke.position = {0.42, -1.22}
+  end
+  log(log_prefix .. "grafica nuova: stone-furnace")
+end

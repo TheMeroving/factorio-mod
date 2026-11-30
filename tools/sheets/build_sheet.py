@@ -36,6 +36,20 @@ def sheet(images, line_length):
     return out, cols
 
 
+def radial_light(radius_tiles, color):
+    """Luce morbida: intensita (1 - d)^2 dal centro al bordo, colore pieno."""
+    size = int(radius_tiles * 2 * 64)
+    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    px = img.load()
+    c = size / 2
+    for y in range(size):
+        for x in range(size):
+            d = math.hypot(x + 0.5 - c, y + 0.5 - c) / c
+            a = max(0.0, 1.0 - d) ** 2
+            px[x, y] = (int(color[0] * a), int(color[1] * a), int(color[2] * a), int(255 * a))
+    return img
+
+
 def to_lua(value, indent=0):
     pad = "  " * indent
     if isinstance(value, dict):
@@ -76,6 +90,18 @@ def main():
             layer["repeat_count"] = frame_count
         layers[kind] = layer
         print(kind, {k: v for k, v in layer.items() if k != "filename"})
+
+    # Luci sul terreno (draw_as_light): sfumatura radiale generata qui, non dal render.
+    for light in meta.get("lights", []):
+        img = radial_light(light["radius"], light["color"])
+        filename = f"{light['name']}.png"
+        img.save(os.path.join(gfx_dir, filename), optimize=True)
+        layers["light"] = {
+            "filename": f"__{MOD_NAME}__/{rel}/{filename}", "priority": "high",
+            "width": img.width, "height": img.height, "shift": light["shift"], "scale": 0.5,
+            "draw_as_light": True, "blend_mode": "additive",
+        }
+        print("light", img.size)
 
     with open(os.path.join(gfx_dir, "sprites.json"), "w") as fh:
         json.dump(layers, fh, indent=2)
