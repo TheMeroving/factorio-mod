@@ -237,6 +237,15 @@ do
   log(log_prefix .. "grafica nuova: inserter")
 end
 
+do
+  local s = sprites("transport-belt")
+  local belt = data.raw["transport-belt"]["transport-belt"]
+  -- Solo il foglio del nastro (20 varianti x 16 frame); il lettore di circuito resta
+  -- vanilla. Nastri sotterranei e splitter hanno un loro set e restano vanilla.
+  belt.belt_animation_set.animation_set = s.belt
+  log(log_prefix .. "grafica nuova: transport-belt")
+end
+
 ---------------------------------------------------------------------------
 -- 5. Icone (64x64) per oggetto ed entita; le ricette senza icona propria
 --    usano quella del prodotto.
@@ -253,19 +262,20 @@ for _, entry in pairs({
   {"assembling-machine-1", "assembling-machine"},
   {"stone-furnace", "furnace"},
   {"inserter", "inserter"},
+  {"transport-belt", "transport-belt"},
 }) do
   local name, entity_type = entry[1], entry[2]
   local icon = sprites(name).icon
   set_icon(data.raw["item"][name], icon)
   set_icon(data.raw[entity_type][name], icon)
 end
-log(log_prefix .. "icone nuove: assembling-machine-1, stone-furnace, inserter")
+log(log_prefix .. "icone nuove: assembling-machine-1, stone-furnace, inserter, transport-belt")
 
 ---------------------------------------------------------------------------
 -- 6. Icone delle schede del menu (item-group, 128x128), generate da
 --    tools/sheets/group_icons.py. Le altre schede restano vanilla per ora.
 ---------------------------------------------------------------------------
-for _, group in pairs({"production"}) do
+for _, group in pairs({"production", "logistics"}) do
   local g = data.raw["item-group"][group]
   if g then
     g.icon = "__industrial-reskin__/graphics/item-group/" .. group .. ".png"

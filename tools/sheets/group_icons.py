@@ -13,6 +13,7 @@ from PIL import Image
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 GROUPS = {
     "production": "assembling-machine-1",
+    "logistics": "transport-belt",
 }
 
 out_dir = os.path.join(ROOT, "graphics", "item-group")

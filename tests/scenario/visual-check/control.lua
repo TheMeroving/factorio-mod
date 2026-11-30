@@ -61,6 +61,26 @@ local function setup(surface)
   eei2.electric_buffer_size = 1e9
   surface.create_entity({name = "small-electric-pole", position = {23.5, 8.5}, force = force})
   storage.inserters_ok = true
+  -- nastri: anello chiuso con 4 curve (piastre che girano) e 4 tratti aperti con capi
+  local D = defines.direction
+  local function belt(x, y, d) return surface.create_entity({name = "transport-belt",
+    position = {x + 0.5, y + 0.5}, direction = d, force = force}) end
+  local loop = {}
+  for x = 11, 16 do loop[#loop + 1] = belt(x, -11, D.east) end
+  for y = -11, -8 do loop[#loop + 1] = belt(17, y, D.south) end
+  for x = 17, 12, -1 do loop[#loop + 1] = belt(x, -7, D.west) end
+  for y = -7, -10, -1 do loop[#loop + 1] = belt(11, y, D.north) end
+  for i, b in pairs(loop) do
+    if i % 2 == 0 then
+      for line = 1, 2 do
+        pcall(function() b.get_transport_line(line).insert_at_back({name = "iron-plate", count = 1}) end)
+      end
+    end
+  end
+  for x = 20, 23 do belt(x, -12, D.east) end
+  for x = 20, 23 do belt(x, -9, D.west) end
+  for y = -12, -9 do belt(25, y, D.north) end
+  for y = -12, -9 do belt(27, y, D.south) end
   -- contesto vanilla: cassa, inserter, nastro
   surface.create_entity({name = "iron-chest", position = {-4.5, 3.5}, force = force})
   surface.create_entity({name = "inserter", position = {-3.5, 3.5}, force = force, direction = defines.direction.east})
@@ -125,5 +145,11 @@ script.on_event(defines.events.on_tick, function()
       path = string.format("visual-check/seq/ins-%03d.png", (t - 370) / 2),
       show_entity_info = false, anti_alias = true, force_render = true})
   end
-  if t == 500 then helpers.write_file("visual-check/done.txt", "ok") end
+  if t >= 500 and t < 560 then
+    game.take_screenshot({surface = game.surfaces[1], position = {x = 19, y = -9.5},
+      resolution = {x = 1200, y = 400}, zoom = 2, daytime = 0,
+      path = string.format("visual-check/belt/belt-%03d.png", t - 500),
+      show_entity_info = false, anti_alias = true, force_render = true})
+  end
+  if t == 570 then helpers.write_file("visual-check/done.txt", "ok") end
 end)

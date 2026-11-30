@@ -103,7 +103,21 @@ def main():
     name = meta["name"]
     os.makedirs(gfx_dir, exist_ok=True)
     rel = os.path.relpath(gfx_dir, os.path.join(os.path.dirname(__file__), "..", ".."))
-    if "parts" in meta:
+    if "belt" in meta:
+        # Nastro: foglio a righe (una per variante) e colonne (frame), tele fisse
+        # senza ritaglio, come belt_animation_set.animation_set del vanilla.
+        b = meta["belt"]
+        size, nf, nv = b["size"], b["frames"], len(b["variants"])
+        img = Image.new("RGBA", (size * nf, size * nv), (0, 0, 0, 0))
+        for i, f in enumerate(b["files"]):
+            img.paste(Image.open(os.path.join(frames_dir, f)).convert("RGBA"),
+                      ((i % nf) * size, (i // nf) * size))
+        filename = f"{name}.png"
+        img.save(os.path.join(gfx_dir, filename), optimize=True)
+        layers = {"belt": {"filename": f"__{MOD_NAME}__/{rel}/{filename}", "priority": "extra-high",
+                           "size": size, "scale": 0.5, "frame_count": nf, "direction_count": nv}}
+        print("belt", img.size, nv, "varianti x", nf, "frame")
+    elif "parts" in meta:
         # Entita a pezzi (es. inserter): sprites.lua = {pezzo = {color, shadow, ...}}
         layers = {pname: build_layers(part, f"{name}-{pname}", frames_dir, gfx_dir, rel)
                   for pname, part in meta["parts"].items()}

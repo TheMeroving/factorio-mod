@@ -245,6 +245,30 @@ intermittenza perché un inserter solo non tiene il loro ritmo.
 **Attenzione:** `on_nth_tick(n)` scatta anche al tick 0, prima di qualunque simulazione;
 per un controllo "dopo N secondi" si usa il tick di costruzione salvato in `storage`.
 
+### transport-belt, versione 1 (2026-12-01)
+Comando: `tools/build_entity.sh transport-belt` (320 render in ~3,5 min; con `--icon-only`
+nello script Blender rigenera solo l'icona). Modello in
+`tools/blender/entities/transport_belt.py`.
+- **Foglio:** come il vanilla, 2048×2560: 20 righe (varianti) × 16 frame da 128×128 px
+  (2×2 caselle centrate sul nastro), `direction_count = 20`. Ordine delle righe: dritti
+  E, O, N, S; curve east_to_north, north_to_east, west_to_north, north_to_west,
+  south_to_east, east_to_south, south_to_west, west_to_south; capi starting/ending per
+  sud, ovest, nord, est. I capi "starting_X"/"ending_X" stanno nella casella accanto al
+  nastro dal lato X, vicino al bordo in comune.
+- **Ciclo:** il nastro giallo avanza di 0,03125 caselle/tick e l'animazione di 1 frame per
+  tick (`animation_speed_coefficient = 32`): 16 frame = 0,5 caselle, quindi nervature e
+  frecce si ripetono ogni 0,5 caselle. Le curve sono trattate come lunghe 1 casella per
+  restare continue ai giunti.
+- **Modello:** gomma scura con nervature ogni 0,125 caselle, freccia gialla ogni 0,5
+  (verso di marcia e colore del livello), binari d'acciaio con bordo superiore giallo,
+  rullo di gomma sui capi. Piatto: `DEPTH_STRETCH = √2`, una casella = 64×64 px.
+- **Verifica in gioco** (`visual-check`, 60 scatti consecutivi): frecce nel verso giusto
+  nelle 4 direzioni, anello con 4 curve, capi con rullo; il disegno scorre di 2 px per
+  tick e le piastre di 2 px per tick (misurati su 20 tick): nessuno slittamento.
+- **Restano vanilla:** nastri sotterranei e splitter (hanno un loro set di animazione), il
+  lettore di circuito.
+- **Icona** del nastro e scheda **Logistica** del menu con l'icona del nastro.
+
 ### Icone (2026-12-01)
 `tools/blender/icon.py` rende l'entità a 256 px con la stessa vista del gioco, inquadrata
 sui vertici del modello e con le parti emissive accese (compresa la fiamma); `build_sheet.py`
@@ -257,8 +281,8 @@ una posa 3D apposta (braccio alzato, pinza aperta).
 - **Schede del menu** (prototipi `item-group`, 128×128): `tools/sheets/group_icons.py`
   riduce a 128 px il render dell'icona di un'entità; `data-final-fixes.lua` (sezione 6).
   Fatta **Produzione** (nostro assembler), verificata nel menu E (segnalata dall'utente:
-  mostrava ancora l'assembler vanilla). Ancora vanilla: Logistica (inserter e nastro
-  vanilla: da rifare quando ci sarà il nostro nastro), Intermedi, Combattimento.
+  mostrava ancora l'assembler vanilla) e **Logistica** (nostro nastro). Ancora vanilla:
+  Intermedi, Combattimento.
 - **Da decidere:** la scheda "combattimento" resta visibile perché contiene oggetti
   ancora disponibili (granata, lanciarazzi, armature, ecc.).
 - **API 2.1:** `LuaPlayer.set_quick_bar_slot(pagina, slot, oggetto)` (tre argomenti).
