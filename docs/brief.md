@@ -251,9 +251,16 @@ nello script Blender rigenera solo l'icona). Modello in
 `tools/blender/entities/transport_belt.py`.
 - **Foglio:** come il vanilla, 2048×2560: 20 righe (varianti) × 16 frame da 128×128 px
   (2×2 caselle centrate sul nastro), `direction_count = 20`. Ordine delle righe: dritti
-  E, O, N, S; curve east_to_north, north_to_east, west_to_north, north_to_west,
-  south_to_east, east_to_south, south_to_west, west_to_south; capi starting/ending per
-  sud, ovest, nord, est. I capi "starting_X"/"ending_X" stanno nella casella accanto al
+  E, O, N, S (direzione di marcia); curve east_to_north, north_to_east, west_to_north,
+  north_to_west, south_to_east, east_to_south, south_to_west, west_to_south; capi
+  starting/ending per sud, ovest, nord, est. **Nelle curve "X_to_Y" X e Y sono lati**:
+  il nastro entra dal lato X ed esce dal lato Y (non "va verso X, poi verso Y").
+  **Errore corretto:** la prima versione leggeva i nomi come direzioni di marcia e tutte
+  e 8 le curve collegavano i bordi sbagliati (segnalato dall'utente: gli angoli del
+  rettangolo di prova erano tutti errati; io avevo controllato a vista solo l'immagine
+  intera e un anello solo). Ora un controllo automatico confronta i bordi toccati da ogni
+  riga con il foglio vanilla e la posizione dei capi, e lo scenario `visual-check` ha due
+  anelli (orario e antiorario) per vedere tutte le 8 curve in gioco. I capi "starting_X"/"ending_X" stanno nella casella accanto al
   nastro dal lato X, vicino al bordo in comune.
 - **Ciclo:** il nastro giallo avanza di 0,03125 caselle/tick e l'animazione di 1 frame per
   tick (`animation_speed_coefficient = 32`): 16 frame = 0,5 caselle, quindi nervature e
@@ -263,7 +270,7 @@ nello script Blender rigenera solo l'icona). Modello in
   (verso di marcia e colore del livello), binari d'acciaio con bordo superiore giallo,
   rullo di gomma sui capi. Piatto: `DEPTH_STRETCH = √2`, una casella = 64×64 px.
 - **Verifica in gioco** (`visual-check`, 60 scatti consecutivi): frecce nel verso giusto
-  nelle 4 direzioni, anello con 4 curve, capi con rullo; il disegno scorre di 2 px per
+  nelle 4 direzioni, le 8 curve raccordate ai dritti nei due anelli, capi con rullo; il disegno scorre di 2 px per
   tick e le piastre di 2 px per tick (misurati su 20 tick): nessuno slittamento.
 - **Restano vanilla:** nastri sotterranei e splitter (hanno un loro set di animazione), il
   lettore di circuito.

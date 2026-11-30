@@ -77,6 +77,19 @@ local function setup(surface)
       end
     end
   end
+  -- secondo anello, antiorario: usa le altre 4 curve
+  local loop2 = {}
+  for x = 11, 17 do loop2[#loop2 + 1] = belt(x, -4, D.west) end
+  for y = -4, -1 do loop2[#loop2 + 1] = belt(10, y, D.south) end
+  for x = 10, 16 do loop2[#loop2 + 1] = belt(x, 0, D.east) end
+  for y = 0, -3, -1 do loop2[#loop2 + 1] = belt(17, y, D.north) end
+  for i, b in pairs(loop2) do
+    if i % 2 == 0 then
+      for line = 1, 2 do
+        pcall(function() b.get_transport_line(line).insert_at_back({name = "iron-plate", count = 1}) end)
+      end
+    end
+  end
   for x = 20, 23 do belt(x, -12, D.east) end
   for x = 20, 23 do belt(x, -9, D.west) end
   for y = -12, -9 do belt(25, y, D.north) end
@@ -150,6 +163,18 @@ script.on_event(defines.events.on_tick, function()
       resolution = {x = 1200, y = 400}, zoom = 2, daytime = 0,
       path = string.format("visual-check/belt/belt-%03d.png", t - 500),
       show_entity_info = false, anti_alias = true, force_render = true})
+  end
+  if t == 562 or t == 566 then
+    game.take_screenshot({surface = game.surfaces[1], position = {x = 14, y = t == 562 and -7.5 or -2},
+      resolution = {x = 1024, y = 1024}, zoom = 3, daytime = 0,
+      path = "visual-check/loops-" .. t .. ".png", show_entity_info = false,
+      anti_alias = false, force_render = true})
+  end
+  if t == 568 then
+    game.take_screenshot({surface = game.surfaces[1], position = {x = 24, y = -10.5},
+      resolution = {x = 1024, y = 512}, zoom = 3, daytime = 0,
+      path = "visual-check/caps.png", show_entity_info = false,
+      anti_alias = false, force_render = true})
   end
   if t == 570 then helpers.write_file("visual-check/done.txt", "ok") end
 end)

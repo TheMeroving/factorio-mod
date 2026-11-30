@@ -4,7 +4,8 @@
 
 Foglio come il vanilla: frame 128x128 px (2x2 caselle centrate sulla casella del
 nastro), righe nell'ordine del gioco:
-  1-4 dritti E, O, N, S; 5-12 curve; 13-20 capi (inizio/fine per lato).
+  1-4 dritti E, O, N, S (direzione di marcia); 5-12 curve "X_to_Y" (entra dal lato X,
+  esce dal lato Y); 13-20 capi (inizio/fine per lato).
 I capi "starting_X"/"ending_X" si disegnano nella casella accanto, dal lato X,
 vicino al bordo in comune con il nastro.
 
@@ -54,10 +55,13 @@ SIDES = {"east": E, "west": W, "north": N, "south": S}
 VARIANTS = [
     ("east", "straight", E), ("west", "straight", W),
     ("north", "straight", N), ("south", "straight", S),
-    ("east_to_north", "curve", (E, N)), ("north_to_east", "curve", (N, E)),
-    ("west_to_north", "curve", (W, N)), ("north_to_west", "curve", (N, W)),
-    ("south_to_east", "curve", (S, E)), ("east_to_south", "curve", (E, S)),
-    ("south_to_west", "curve", (S, W)), ("west_to_south", "curve", (W, S)),
+    # Curve "X_to_Y": il nastro ENTRA dal lato X ed esce dal lato Y (nomi di lati, non
+    # direzioni di marcia: verificato confrontando i bordi toccati con il foglio vanilla).
+    # La tupla e (direzione di marcia in entrata, in uscita) = (-X, Y).
+    ("east_to_north", "curve", (W, N)), ("north_to_east", "curve", (S, E)),
+    ("west_to_north", "curve", (E, N)), ("north_to_west", "curve", (S, W)),
+    ("south_to_east", "curve", (N, E)), ("east_to_south", "curve", (W, S)),
+    ("south_to_west", "curve", (N, W)), ("west_to_south", "curve", (E, S)),
     ("starting_south", "start", S), ("ending_south", "end", S),
     ("starting_west", "start", W), ("ending_west", "end", W),
     ("starting_north", "start", N), ("ending_north", "end", N),
