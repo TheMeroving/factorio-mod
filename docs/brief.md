@@ -26,6 +26,45 @@ verranno riusati in 3D nel gioco.
 - **Fatto quando:** nuova partita senza nemici, camera libera senza corpo, e un resoconto
   scritto di cosa funziona e cosa no nel controller god.
 
+### Resoconto Fase 1 (2026-11-30)
+**Nemici e oggetti militari** (`data-final-fixes.lua`, controllato con `--dump-data`):
+- Tolto `autoplace` a 2 nidi e 4 vermi: 0 entità nemiche su una mappa nuova.
+- Nascoste 37 ricette militari e 64 ricerche rimaste senza ricompense (danni, cadenza di
+  fuoco, torrette, muri, cancelli, mine, robot da combattimento, artiglieria, fiala militare).
+- La fiala militare è tolta dai costi di tutte le ricerche; le ricerche nascoste sono
+  sostituite nei prerequisiti dai loro prerequisiti, quindi l'albero resta collegato.
+- Un oggetto militare resta disponibile se serve a una ricetta civile: granata (esplosivi
+  da scogliera), lanciarazzi (spidertron), torretta laser (difesa laser personale). Per
+  questo `military-2`, `rocketry` e `laser` restano visibili.
+- Non toccati, da decidere: armature ed equipaggiamenti (senza personaggio non si
+  indossano), carro armato, radar. Lo slider "basi nemiche" nella creazione della mappa
+  resta visibile ma non genera più niente.
+
+**Controller god** (`control.lua`). Lo scenario freeplay viene configurato per saltare
+l'intro e il relitto e togliere pistola e munizioni dal kit iniziale; al primo ingresso il
+giocatore passa al controller god e riceve gli oggetti che aveva il personaggio.
+Provato in partita con gli scenari `tests/scenario/god-check` e `freeplay-check` (collegati
+con symlink in `~/Library/Application Support/factorio/scenarios/`, avvio con
+`factorio --load-scenario <nome>`):
+
+| Funzione | Esito | Come |
+| --- | --- | --- |
+| Nessun corpo, nessun personaggio sulla mappa | ✅ | API e freeplay |
+| Inventario (80 caselle) | ✅ | API |
+| Piazzare edifici dal cursore | ✅ | API (`build_from_cursor`) |
+| Crafting manuale | ✅ | 2 ingranaggi prodotti in 2 s |
+| Estrarre una roccia | ✅ | API (`mine_entity`) |
+| Estrarre un minerale | ❓ | `mine_entity` restituisce false: da provare col tasto destro |
+| Blueprint, demolizione, annulla | ✅ parziale | gli strumenti esistono e si tengono nel cursore |
+| Freeplay: niente relitto, kit senza armi | ✅ | freeplay-check |
+
+**Da provare a mano:** apertura dell'inventario con E, tasto destro su minerali e alberi,
+uso reale di blueprint, copia e incolla, demolizione e annulla.
+
+Nota di avvio: lanciando l'eseguibile fuori da Steam, Steam lo riavvia da sé mantenendo gli
+argomenti; il primo processo termina subito, quindi gli script di prova devono aspettare
+il file di output, non il processo.
+
 ## Fase 1b — Rete elettrica a cabine e cavi interrati
 Meccanica voluta fin dall'inizio: aggiunge varietà logistica in modo realistico.
 - **Lotti:** griglia fissa della mappa, 16×16 caselle (dimensione in una costante, da tarare).

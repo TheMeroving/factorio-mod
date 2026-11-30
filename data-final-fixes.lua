@@ -1,1 +1,170 @@
 -- Override grafici delle entita vanilla e rimozione di nemici e oggetti militari.
+
+local log_prefix = "[industrial-reskin] "
+
+---------------------------------------------------------------------------
+-- 1. Niente nemici: nidi e vermi non vengono piu generati sulla mappa.
+---------------------------------------------------------------------------
+for _, type_name in pairs({"unit-spawner", "turret"}) do
+  for name, proto in pairs(data.raw[type_name] or {}) do
+    if proto.autoplace then
+      proto.autoplace = nil
+      log(log_prefix .. "autoplace rimosso: " .. type_name .. "/" .. name)
+    end
+  end
+end
+
+---------------------------------------------------------------------------
+-- 2. Oggetti militari: armi, munizioni, capsule da combattimento, torrette,
+--    muri, cancelli, mine, artiglieria, robot da combattimento.
+---------------------------------------------------------------------------
+local military_entity_types = {
+  ["ammo-turret"] = true, ["electric-turret"] = true, ["fluid-turret"] = true,
+  ["artillery-turret"] = true, ["artillery-wagon"] = true, ["wall"] = true,
+  ["gate"] = true, ["land-mine"] = true,
+}
+
+local military_capsules = {
+  ["grenade"] = true, ["cluster-grenade"] = true, ["poison-capsule"] = true,
+  ["slowdown-capsule"] = true, ["defender-capsule"] = true,
+  ["distractor-capsule"] = true, ["destroyer-capsule"] = true,
+  ["discharge-defense-remote"] = true, ["artillery-targeting-remote"] = true,
+}
+
+local function entity_type_of(name)
+  for type_name in pairs(military_entity_types) do
+    if data.raw[type_name] and data.raw[type_name][name] then return type_name end
+  end
+  return nil
+end
+
+local military_items = {}
+for name in pairs(data.raw["gun"] or {}) do military_items[name] = true end
+for name in pairs(data.raw["ammo"] or {}) do military_items[name] = true end
+for name in pairs(military_capsules) do
+  if data.raw["capsule"] and data.raw["capsule"][name] then military_items[name] = true end
+end
+-- Gli oggetti sono i prototipi con stack_size, qualunque sia il loro tipo.
+for _, protos in pairs(data.raw) do
+  for name, proto in pairs(protos) do
+    if proto.stack_size then
+      if proto.place_result and entity_type_of(proto.place_result) then
+        military_items[name] = true
+      end
+      if name == "military-science-pack" then military_items[name] = true end
+    end
+  end
+end
+
+local function recipe_results(recipe)
+  local names = {}
+  for _, r in pairs(recipe.results or {}) do
+    if r.name then names[#names + 1] = r.name end
+  end
+  return names
+end
+
+local function is_military_recipe(recipe)
+  for _, name in pairs(recipe_results(recipe)) do
+    if military_items[name] then return true end
+  end
+  return false
+end
+
+-- Un oggetto militare che serve da ingrediente a una ricetta civile resta
+-- disponibile (es. la granata per gli esplosivi da scogliera). Si ripete
+-- finche l'insieme non cambia, perche liberare un oggetto puo liberarne altri.
+local changed = true
+while changed do
+  changed = false
+  for _, recipe in pairs(data.raw["recipe"]) do
+    if not is_military_recipe(recipe) then
+      for _, ing in pairs(recipe.ingredients or {}) do
+        if ing.name and military_items[ing.name] then
+          military_items[ing.name] = nil
+          changed = true
+          log(log_prefix .. "tenuto perche ingrediente di " .. recipe.name .. ": " .. ing.name)
+        end
+      end
+    end
+  end
+end
+
+-- Ricette militari: disattivate e nascoste.
+local military_recipes = {}
+for name, recipe in pairs(data.raw["recipe"]) do
+  if is_military_recipe(recipe) then
+    military_recipes[name] = true
+    recipe.enabled = false
+    recipe.hidden = true
+  end
+end
+
+-- Oggetti militari nascosti dai menu e dai filtri.
+for type_name, items in pairs(data.raw) do
+  for name in pairs(military_items) do
+    local item = items[name]
+    if item and (item.stack_size ~= nil) then item.hidden = true end
+  end
+end
+
+---------------------------------------------------------------------------
+-- 3. Ricerche: tolte le ricompense militari, nascoste le ricerche rimaste
+--    vuote, e tolta la fiala militare dai costi.
+---------------------------------------------------------------------------
+local military_modifiers = {
+  ["turret-attack"] = true, ["ammo-damage"] = true, ["gun-speed"] = true,
+  ["maximum-following-robots-count"] = true, ["artillery-range"] = true,
+}
+
+local techs = data.raw["technology"]
+local hidden_techs = {}
+
+for name, tech in pairs(techs) do
+  if tech.effects and #tech.effects > 0 then
+    local kept, removed = {}, 0
+    for _, effect in pairs(tech.effects) do
+      local military = (effect.type == "unlock-recipe" and military_recipes[effect.recipe])
+        or military_modifiers[effect.type]
+      if military then removed = removed + 1 else kept[#kept + 1] = effect end
+    end
+    if removed > 0 then
+      tech.effects = kept
+      if #kept == 0 then hidden_techs[name] = true end
+    end
+  end
+  if tech.unit and tech.unit.ingredients then
+    local kept = {}
+    for _, ing in pairs(tech.unit.ingredients) do
+      local ing_name = ing.name or ing[1]
+      if ing_name ~= "military-science-pack" then kept[#kept + 1] = ing end
+    end
+    tech.unit.ingredients = kept
+  end
+end
+
+-- Le ricerche nascoste vengono tolte dai prerequisiti delle altre, e
+-- sostituite con i loro stessi prerequisiti, cosi l'albero resta collegato.
+local function visible_prereqs(name, out, seen)
+  if seen[name] then return end
+  seen[name] = true
+  if not hidden_techs[name] then out[name] = true; return end
+  for _, p in pairs(techs[name].prerequisites or {}) do visible_prereqs(p, out, seen) end
+end
+
+for name, tech in pairs(techs) do
+  if tech.prerequisites then
+    local set, seen = {}, {}
+    for _, p in pairs(tech.prerequisites) do visible_prereqs(p, set, seen) end
+    local list = {}
+    for p in pairs(set) do list[#list + 1] = p end
+    table.sort(list)
+    tech.prerequisites = list
+  end
+end
+
+for name in pairs(hidden_techs) do
+  techs[name].hidden = true
+  techs[name].enabled = false
+  log(log_prefix .. "ricerca nascosta: " .. name)
+end
