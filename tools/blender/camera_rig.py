@@ -28,8 +28,8 @@ from mathutils import Vector
 PX_PER_TILE = 64
 ELEVATION = 45.0          # gradi sopra l orizzonte, misurati sul serbatoio vanilla (43-47)
 DEPTH_STRETCH = 1.0       # allungamento in Y del modello (1 = come il vanilla)
-SUN_AZIMUTH = 10.0        # luce da ovest, 10 gradi verso nord (ombre a est)
-SUN_ELEVATION = 40.0      # stimata dall'ombra del serbatoio vanilla
+SUN_AZIMUTH = 20.0        # luce da ovest, 20 gradi verso nord (ombre a est-sud-est)
+SUN_ELEVATION = 38.0      # tarata sull'ombra del serbatoio vanilla
 SUN_STRENGTH = 4.0
 
 
@@ -45,14 +45,18 @@ def screen_y_per_world_z(elevation=None):
     return math.cos(math.radians(elevation if elevation is not None else ELEVATION))
 
 
-def setup(width_tiles, height_tiles, center_shift=(0.0, 0.0), elevation=None,
-          depth_stretch=None, sun_azimuth=None, sun_elevation=None, engine="CYCLES",
-          samples=64):
+def setup(width_tiles, height_tiles, center_shift=(0.0, 0.0), body_height=0.0,
+          elevation=None, depth_stretch=None, sun_azimuth=None, sun_elevation=None,
+          engine="CYCLES", samples=64):
     """Crea camera, sole ed empty di allungamento nella scena corrente.
 
     width_tiles, height_tiles: dimensioni dell'immagine in caselle sullo schermo.
     center_shift: (x, y) in caselle sullo schermo del centro dell'immagine rispetto
     al centro dell'entita, con y positivo verso il basso come lo `shift` di Factorio.
+    body_height: altezza del corpo principale in caselle. Come nel vanilla, il punto a
+    meta altezza del corpo cade sul centro dell'entita, cosi la sagoma (profondita piu
+    altezza) e centrata sulla casella; il punto d'appoggio scende di
+    body_height * cos(elevazione) / 2. Per entita piatte (nastri) si lascia 0.
     """
     elev = math.radians(elevation if elevation is not None else ELEVATION)
     scene = bpy.context.scene
@@ -75,7 +79,8 @@ def setup(width_tiles, height_tiles, center_shift=(0.0, 0.0), elevation=None,
     right = Vector((1.0, 0.0, 0.0))
     # Lo shift di Factorio ha y verso il basso: il centro immagine va spostato
     # di -y lungo il vettore "su" della camera.
-    target = right * center_shift[0] - up * center_shift[1]
+    target = (right * center_shift[0] - up * center_shift[1]
+              + Vector((0.0, 0.0, body_height / 2)))
     camera.location = target - forward * 50.0
     scene.collection.objects.link(camera)
     scene.camera = camera

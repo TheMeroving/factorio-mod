@@ -114,12 +114,31 @@ confronto `tools/sheets/compare_calibration.py` (output in `build/calibration/`)
 - **Griglia:** sullo schermo la griglia è quadrata, ma a 45° una profondità di 1 casella
   appare di 0,71 caselle: il modello riempie la casella con profondità più altezza. Per
   un'impronta che riempie la casella da sola si può usare `DEPTH_STRETCH = 1,41`.
-- **Sole:** da ovest, 10° verso nord, elevazione 40°. Stima dall'ombra del serbatoio
-  (si allunga ~1,9 caselle a est, quasi niente a sud); l'ombra dell'assembler 1 è meno
-  coerente. Da verificare confrontando la passata d'ombra della prima entità.
-- **Motori:** EEVEE per le prove rapide, Cycles su GPU Metal per i render finali.
-- **Ancora da fare:** passata d'ombra separata (catcher), passata glow, colore
-  "Standard" confermato a vista.
+- **Posizione verticale:** come nel vanilla, la sagoma intera (profondità più altezza)
+  è centrata sulla casella: il punto a metà altezza del corpo cade sul centro
+  dell'entità (`body_height` in `camera_rig.setup`). Sul serbatoio sposta la sagoma di
+  0,52 caselle verso il basso e la allinea a quella vanilla.
+- **Sole:** da ovest, 20° verso nord, elevazione 38°. Tarato confrontando la passata
+  d'ombra di un serbatoio con le misure vanilla: riquadro dell'ombra (-1,30, -0,42) →
+  (3,09, 1,94) caselle contro (-1,34, -0,50) → (3,20, 1,89) del vanilla, che include
+  anche i tubi.
+- **Motori:** EEVEE per le prove rapide, Cycles su GPU Metal per i render finali e per
+  le passate.
+
+### Passate di render (2026-11-30)
+`tools/blender/passes.py` produce per ogni frame tre PNG; `tools/sheets/sprite_crop.py`
+li ritaglia (riquadro comune a tutti i frame di un layer) e calcola width, height e
+shift. Prova: `tools/blender/test_passes.py` (output in `build/passes/`).
+- **color:** entità su sfondo trasparente. Le parti emissive restano accese al 25%.
+- **shadow:** catcher d'ombra Cycles sul terreno, entità invisibile alla camera ma che
+  proietta ombra, luce ambiente spenta. Il ritaglio tiene solo l'alpha (nero) e azzera
+  il rumore sotto alpha 16.
+- **glow:** solo i materiali con la proprietà `glow = True` (`make_glow_material`), il
+  resto dell'entità fa da maschera (holdout), luci spente. Layer `draw_as_glow` con
+  `blend_mode = "additive"`. Con emissione 1 e colore lineare il glow esce col colore
+  esatto (prova: `#47c8ff` → (71, 200, 255)).
+- **Da rivedere:** l'arancione della vernice esce più chiaro di `#e8771e` con la luce
+  attuale; da tarare sul primo modello vero.
 
 ## Fase 3 — Le prime quattro entità (in quest'ordine)
 1. **assembling-machine-1** — animazione di lavoro (ventole che girano, pressa che sale e
