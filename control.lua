@@ -1,4 +1,6 @@
--- Gameplay: controller god, rete elettrica a lotti, ecc.
+-- Gameplay: controller god, spie di stato delle cabine elettriche.
+
+local cabins = require("scripts/cabins")
 
 local military_items = {
   ["pistol"] = true, ["submachine-gun"] = true, ["shotgun"] = true,
@@ -47,7 +49,15 @@ end
 script.on_init(function()
   configure_freeplay()
   for _, player in pairs(game.players) do to_god(player) end
+  cabins.rebuild()
 end)
+
+-- Mod aggiunto o aggiornato in una partita esistente: si rifanno sensori e spie.
+script.on_configuration_changed(function()
+  cabins.rebuild()
+end)
+
+cabins.register()
 
 script.on_event(defines.events.on_player_created, function(event)
   to_god(game.get_player(event.player_index))

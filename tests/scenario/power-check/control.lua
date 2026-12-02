@@ -5,7 +5,7 @@ local report = {}
 local function say(s) report[#report + 1] = s end
 
 local function make(surface, name, pos)
-  local e = surface.create_entity({name = name, position = pos, force = "player"})
+  local e = surface.create_entity({name = name, position = pos, force = "player", raise_built = true})
   if not e then say("NON CREATO: " .. name .. " in " .. serpent.line(pos)) end
   return e
 end
@@ -22,6 +22,7 @@ local function build(surface)
   local p = {}
   -- rete alimentata
   local eei = make(surface, "electric-energy-interface", {-10, 0})
+  storage.main_source = eei
   eei.power_production = 1e9
   eei.electric_buffer_size = 1e9
   p.small_1 = make(surface, "small-electric-pole", {-7.5, 0.5})
@@ -138,5 +139,34 @@ script.on_event(defines.events.on_tick, function(e)
       position = {x = -5, y = 0}, resolution = {x = 1400, y = 800}, zoom = 1.5, daytime = 0,
       path = "power-check/holding-pole.png", show_gui = false, force_render = true})
   end
-  if t == 200 then helpers.write_file("power-check/done.txt", "ok") end
+  -- Spie di stato (scripts/cabins.lua)
+  local function spie(titolo)
+    local lines = {"== " .. titolo}
+    local states = remote.call("industrial-reskin", "cabin_states")
+    table.sort(states, function(a, b) return a.x < b.x or (a.x == b.x and a.y < b.y) end)
+    for _, c in pairs(states) do
+      local label = "?"
+      for k, pole in pairs(storage.poles) do
+        if pole.valid and pole.unit_number == c.unit then label = k end
+      end
+      lines[#lines + 1] = string.format("%-12s %-22s %s", label, c.name, c.state)
+    end
+    lines[#lines + 1] = "sensori esistenti: " .. remote.call("industrial-reskin", "sensor_count")
+    helpers.write_file("power-check/spie.txt", table.concat(lines, "\n") .. "\n", true)
+  end
+  if t == 120 then spie("Spie dopo la costruzione") end
+  if t == 125 then
+    for _, pos in pairs({{x = -5, y = 0}, {x = 34, y = -1}, {x = -18, y = 5}, {x = 12, y = 9}}) do
+      for _, dt in pairs({0, 0.5}) do
+        game.take_screenshot({surface = game.surfaces[1], position = pos, resolution = {x = 640, y = 400},
+          zoom = 3, daytime = dt, path = string.format("power-check/spie-%d-%d-%s.png", pos.x, pos.y, dt == 0 and "giorno" or "notte"),
+          show_entity_info = false, force_render = true})
+      end
+    end
+  end
+  if t == 210 then storage.main_source.destroy() end
+  if t == 330 then spie("Spie 2 secondi dopo aver tolto la sorgente principale") end
+  if t == 335 then storage.poles.isolated.destroy({raise_destroy = true}) end
+  if t == 340 then spie("Spie dopo aver demolito la cabina isolata") end
+  if t == 345 then helpers.write_file("power-check/done.txt", "ok") end
 end)

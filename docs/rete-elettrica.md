@@ -111,8 +111,28 @@ comando `tools/build_entity.sh <nome>`; collegamento in `data-final-fixes.lua`, 
 - **Verifica:** `--dump-data` passa; nello scenario `power-check` le quattro entità compaiono,
   i collegamenti logici sono quelli vanilla, il filo tra tralicci parte dall'isolatore in
   cima e la sua ombra finisce sulla punta dell'ombra del traliccio.
-- **Da fare:** spia di stato (sensore già provato), filo cabina–traliccio disegnato da
-  script, fili più sottili e scuri.
+- **Da fare:** filo cabina–traliccio disegnato da script, fili più sottili e scuri.
+
+## Spia di stato, versione 1 (2026-12-02)
+Codice in `scripts/cabins.lua`, richiamato da `control.lua`.
+- **Sensore:** alla costruzione di una cabina (giocatore, robot, script, clonazione) si crea
+  un `ir-pole-sensor` nella stessa posizione; alla rimozione (in qualunque modo:
+  `register_on_object_destroyed`) si tolgono sensore e spia. All'avvio e quando il mod
+  cambia (`on_init`, `on_configuration_changed`) sensori e spie vengono rifatti da zero.
+- **Spia:** cerchio pieno disegnato con l'API di rendering sul punto `status_light` del
+  modello, più un alone di luce dello stesso colore perché si veda di notte. Colori della
+  guida di stile: verde `#2bff6a` serbatoio > 0,9; giallo `#ffb020` tra 0,1 e 0,9 (energia
+  scarsa); rosso `#ff3b30` sotto 0,1. Il colore si cambia solo quando lo stato cambia.
+- **Aggiornamento:** ogni 10 tick un lotto di cabine (un sesto del totale), quindi ogni
+  cabina ogni 60 tick; le cabine appena costruite vengono lette dopo 15 tick.
+- **Interfaccia di prova** (sola lettura): `remote.call("industrial-reskin", "cabin_states")`
+  e `"sensor_count"`.
+- **Verifica** (scenario `power-check`, `script-output/power-check/spie.txt`): verdi le
+  cabine della rete alimentata e della rete con sorgente senza consumatori; rosse quella
+  isolata e quella con energia scarsissima; tolta la sorgente principale, entro 2 s tutte le
+  cabine di quella rete diventano rosse; demolita una cabina, il suo sensore sparisce.
+  Screenshot ravvicinati: spie verdi e rosse leggibili di giorno, con alone di notte.
+- **Non ancora visto in gioco:** lo stato giallo (energia scarsa ma non nulla).
 
 ## Fatto quando
 Un piccolo impianto è alimentato da micro cabine senza fili visibili, le spie mostrano
