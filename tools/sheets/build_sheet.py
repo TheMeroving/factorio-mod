@@ -124,6 +124,9 @@ def main():
     else:
         layers = build_layers(meta, name, frames_dir, gfx_dir, rel)
 
+    # Dati aggiuntivi dello script Blender (es. punti di spia e fili) passati al Lua.
+    layers.update(meta.get("extra", {}))
+
     # Icona 64x64 (oggetto ed entita): render a 256 px ridotto con Lanczos.
     if meta.get("icon"):
         icons_dir = os.path.join(os.path.dirname(os.path.dirname(gfx_dir.rstrip("/"))), "icons")

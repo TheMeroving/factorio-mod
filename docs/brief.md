@@ -65,27 +65,18 @@ Nota di avvio: lanciando l'eseguibile fuori da Steam, Steam lo riavvia da sé ma
 argomenti; il primo processo termina subito, quindi gli script di prova devono aspettare
 il file di output, non il processo.
 
-## Fase 1b — Rete elettrica a cabine e cavi interrati
-Meccanica voluta fin dall'inizio: aggiunge varietà logistica in modo realistico.
-- **Lotti:** griglia fissa della mappa, 16×16 caselle (dimensione in una costante, da tarare).
-- **Cabina:** palo elettrico con area di alimentazione nulla e portata dei fili minima. Quando
-  viene piazzata, lo script crea al centro del suo lotto un palo nascosto con area esattamente
-  pari al lotto, collegato alla cabina; alla rimozione lo elimina. Un solo lotto per cabina:
-  se il lotto ha già una cabina, il piazzamento viene annullato con un messaggio.
-- **Cavo interrato:** minipalo da una casella, senza area di alimentazione, portata dei fili
-  di una casella, fili non disegnati; si posa trascinando. Grafica: canalina a terra.
-- **Collisioni:** nuovo livello di collisione (Factorio 2.0) che fa collidere il cavo con gli
-  edifici ma non con nastri, binari e tubi. Modificare le maschere di collisione delle entità
-  con attenzione, documentando ogni tipo toccato.
-- **Sottostazione e traliccio:** restilizzazione di sottostazione e palo grande. Lo script
-  scollega, al momento della costruzione, i collegamenti non ammessi: il traliccio si collega
-  solo a sottostazioni e centrali grandi.
-- **Pali vanilla:** palo piccolo e medio tolti da ricette e ricerche.
-- **Fuori da questa fase:** limite di potenza per cabina e per cavo (richiede sotto-reti
-  collegate da trasformatori; si valuta dopo aver giocato).
-- **Misura:** costo in prestazioni di qualche migliaio di caselle di cavo.
-- **Fatto quando:** si alimenta un piccolo impianto con centrale, cavi interrati e due cabine;
-  i nastri passano sopra i cavi; gli edifici non si possono costruire sopra.
+## Fase 1b — Rete elettrica: cabine senza fili
+**Decisione del 2026-12-01: vale [`docs/rete-elettrica.md`](rete-elettrica.md)**, che
+sostituisce il piano precedente (lotti 16×16, palo nascosto per lotto, cavi interrati,
+collegamenti modificati da script, pali vanilla tolti dalle ricette): quel piano è rinviato
+alle "evoluzioni possibili" del documento.
+In sintesi: modifica solo cosmetica, logica elettrica vanilla invariata (coperture, portate,
+regole di collegamento, ricette, ricerche). Palo di legno e palo medio diventano micro
+cabine piccola e media, la sottostazione cabina grande, tutte con fili di rame nascosti e
+una spia di stato verde/rossa disegnata con l'API di rendering; il palo grande diventa un
+traliccio con fili visibili ma sobri; un filo dedicato collega cabina e traliccio.
+- **Fatto quando:** vedi il documento (impianto alimentato da micro cabine senza fili, spie
+  corrette, due zone collegate da tralicci con i collegamenti cabina–traliccio disegnati).
 
 ## Fase 2 — Pipeline Blender
 - Script Python headless (`blender -b -P ...`) che generano i modelli in modo procedurale.
@@ -304,6 +295,17 @@ una posa 3D apposta (braccio alzato, pinza aperta).
 - Uso di memoria e frame time con il mod attivo rispetto al vanilla, sul MacBook Air M4 16 GB.
 - Consumo durante una sessione di prova con `sudo powermetrics` (chiedere all'utente di
   lanciarlo, serve la password).
+
+## Da fare: chiusura automatica dell'inventario (richiesta del 2026-12-01)
+Quando il giocatore prende in mano un oggetto dall'inventario (E) per piazzarlo, la
+finestra si chiude da sola. Regola proposta, da verificare in gioco caso per caso:
+- solo se la finestra aperta è l'inventario del giocatore (non una cassa o una macchina);
+- solo per oggetti piazzabili (edifici, nastri, inserter, pavimenti): split e riordino
+  delle materie prime restano come oggi;
+- split di uno stack piazzabile (clic destro): l'API non dice quale tasto è stato usato;
+  idea da provare: se nello slot di partenza restano oggetti dello stesso tipo è uno
+  split e la finestra resta aperta;
+- impostazione del mod per attivarla o disattivarla.
 
 ## Fasi successive (non ora)
 - Restyling della UI tramite `gui-style` e schermata dei tier personalizzata.

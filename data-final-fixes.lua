@@ -283,3 +283,41 @@ for _, group in pairs({"production", "logistics"}) do
     g.icons = nil
   end
 end
+
+---------------------------------------------------------------------------
+-- 7. Rete elettrica (docs/rete-elettrica.md): logica vanilla invariata.
+--    Le future cabine (palo piccolo, palo medio, sottostazione) non disegnano
+--    i fili di rame; il palo grande (traliccio) li tiene.
+---------------------------------------------------------------------------
+for _, name in pairs({"small-electric-pole", "medium-electric-pole", "substation"}) do
+  local pole = data.raw["electric-pole"][name]
+  if pole then pole.draw_copper_wires = false end
+end
+log(log_prefix .. "fili di rame nascosti: small-electric-pole, medium-electric-pole, substation")
+
+-- Grafica delle entita elettriche: cabine (palo piccolo, medio, sottostazione) e
+-- traliccio (palo grande). Uno sprite solo (direction_count = 1) e un solo gruppo di
+-- punti di aggancio, presi dal modello Blender (graphics/entity/<nome>/sprites.lua).
+-- Le cabine agganciano il rame al passacavo (fili comunque non disegnati), il
+-- traliccio all'isolatore in cima; rosso e verde (circuiti) sul tetto o sulla mensola.
+do
+  local function pole_sprite(l)
+    return {filename = l.filename, priority = "extra-high", width = l.width, height = l.height,
+            shift = l.shift, scale = l.scale, draw_as_shadow = l.draw_as_shadow,
+            direction_count = 1}
+  end
+  for _, name in pairs({"small-electric-pole", "medium-electric-pole", "substation", "big-electric-pole"}) do
+    local s = sprites(name)
+    local pole = data.raw["electric-pole"][name]
+    local pt = s.points
+    local copper = pt.wire_copper or pt.cable_gland
+    pole.pictures = {layers = {pole_sprite(s.color), pole_sprite(s.shadow)}}
+    pole.connection_points = {{
+      wire = {copper = copper.screen, red = pt.wire_red.screen, green = pt.wire_green.screen},
+      shadow = {copper = copper.shadow, red = pt.wire_red.shadow, green = pt.wire_green.shadow},
+    }}
+    set_icon(data.raw["item"][name], s.icon)
+    set_icon(pole, s.icon)
+  end
+  log(log_prefix .. "grafica nuova: cabine e traliccio")
+end

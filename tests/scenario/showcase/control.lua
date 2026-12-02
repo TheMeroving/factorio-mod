@@ -105,6 +105,17 @@ script.on_event(defines.events.on_player_created, function(e)
   for _, name in pairs({"assembling-machine-1", "stone-furnace", "inserter"}) do
     p.force.recipes[name].enabled = true
   end
+  -- Inventario per provare a mano: pali di tutti i tipi e le entita con grafica nostra.
+  for _, it in pairs({{"small-electric-pole", 50}, {"medium-electric-pole", 50},
+      {"big-electric-pole", 50}, {"substation", 20}, {"assembling-machine-1", 20},
+      {"stone-furnace", 20}, {"inserter", 50}, {"transport-belt", 200}}) do
+    try("inventario " .. it[1], function() p.insert({name = it[1], count = it[2]}) end)
+  end
+  try("barra rapida", function()
+    for i, name in pairs({"small-electric-pole", "medium-electric-pole", "big-electric-pole", "substation"}) do
+      p.set_quick_bar_slot(1, i, name)
+    end
+  end)
   p.print("Vetrina industrial-reskin: fabbrica sempre al lavoro. WASD per muoversi, rotella per lo zoom.")
   if #errors > 0 then
     for _, err in pairs(errors) do p.print("[errore] " .. err) end
