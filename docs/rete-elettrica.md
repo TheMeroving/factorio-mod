@@ -57,6 +57,30 @@ Script in `tools/blender/entities/` (`small_electric_pole.py`, `medium_electric_
 - **Verifica** (`power-check`): `--dump-data` passa; collegamenti identici al vanilla; fili
   agganciati alle punte degli isolatori, ombre dei fili coerenti con la luce.
 
+### Collegamenti automatici e un solo filo visibile (2026-12-03)
+**Regole vanilla misurate** (scenario `tests/scenario/wire-rules`, palo piccolo, portata 7,5):
+il palo nuovo si collega al palo più vicino entro la portata; poi ad altri entro la portata
+solo se stanno in una direzione ben diversa dai fili che ha già (triangolo: un filo solo;
+quadrato: i due vicini a 90°, non la diagonale; gruppo fitto: i 4 più vicini a 90°); al
+massimo 5 fili; un palo fra due reti separate le unisce; togliendo un palo, i vicini si
+ricollegano solo se sono a portata fra loro, altrimenti la rete si divide. Il numero di fili
+non cambia l'energia (una rete è l'insieme dei pali collegati, senza portate): conta solo
+la ridondanza.
+**Richiesta dell'utente:** vedere sempre un solo filo per palo posato, con i collegamenti
+logici invariati. **Soluzione** (`scripts/wires.lua`): i fili con origine "script" non sono
+mai disegnati dal gioco (`defines.wire_origin.script`). Il gioco collega il palo come nel
+vanilla; subito dopo, dei fili nuovi resta visibile solo quello verso il palo più vicino e
+gli altri vengono staccati e ricollegati con origine "script". Logica identica al vanilla.
+- **Prima prova scartata:** `auto_connect_up_to_n_wires = 1` più collegamenti aggiunti da
+  script. Il limite vale anche per il palo di arrivo: un palo in fila restava senza filo
+  visibile, e nel gruppo fitto tre pali restavano staccati dagli altri (rete divisa).
+- **Verifica** (`wire-rules`, report e screenshot `fila.png`, `quadrato.png`, `gruppo.png`):
+  tutti i pali collegati in ogni caso; fila 2 fili visibili, quadrato 3 invece di 6, gruppo
+  fitto una catena invece della ragnatela; i fili invisibili non compaiono.
+- **Limite:** l'anteprima durante il trascinamento la disegna il gioco e mostra ancora tutti
+  i fili possibili; dopo la posa ne resta visibile uno. I pali di una partita già esistente
+  restano come sono (si convertono solo i pali posati da ora).
+
 ---
 
 ## Storico: decisione 2026-12-01 — cabine senza fili (abbandonata il 2026-12-03)

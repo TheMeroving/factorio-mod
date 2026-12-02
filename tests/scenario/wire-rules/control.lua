@@ -1,0 +1,72 @@
+-- Prova delle regole di collegamento automatico dei pali (palo piccolo, portata 7,5).
+-- I pali vengono creati uno alla volta, come li piazzerebbe un giocatore; dopo ogni
+-- caso si scrive quali fili esistono. Report in script-output/wire-rules/report.txt.
+
+local out = {}
+local function say(s) out[#out + 1] = s end
+
+local function wires_of(pole, names)
+  local list = {}
+  local c = pole.get_wire_connector(defines.wire_connector_id.pole_copper, false)
+  for _, conn in pairs(c and c.connections or {}) do
+    local hidden = conn.origin == defines.wire_origin.script
+    list[#list + 1] = (names[conn.target.owner.unit_number] or "?") .. (hidden and "(inv)" or "")
+  end
+  table.sort(list)
+  return list
+end
+
+local function case(surface, title, positions, after)
+  say("== " .. title)
+  local names, poles = {}, {}
+  for i, pos in pairs(positions) do
+    local p = surface.create_entity({name = "small-electric-pole", position = pos, force = "player", raise_built = true})
+    local label = string.char(64 + i)   -- A, B, C...
+    names[p.unit_number] = label
+    poles[#poles + 1] = {label = label, pole = p}
+  end
+  if after then after(poles, names) end
+  for _, e in pairs(poles) do
+    if e.pole.valid then
+      local w = wires_of(e.pole, names)
+      say(string.format("  %s (%.1f, %.1f): %d fili -> %s", e.label, e.pole.position.x, e.pole.position.y,
+        #w, table.concat(w, " ")))
+    else
+      say("  " .. e.label .. ": rimosso")
+    end
+  end
+end
+
+script.on_event(defines.events.on_player_created, function()
+  local s = game.surfaces[1]
+  for _, e in pairs(s.find_entities_filtered({area = {{-10, -10}, {140, 30}}})) do
+    if e.type ~= "character" then e.destroy() end
+  end
+  local tiles = {}
+  for x = -10, 140 do for y = -10, 30 do tiles[#tiles + 1] = {name = "landfill", position = {x, y}} end end
+  s.set_tiles(tiles)
+
+  case(s, "1. Tre pali in fila a 4 caselle (A-C a 8, fuori portata)", {{0.5, 0.5}, {4.5, 0.5}, {8.5, 0.5}})
+  case(s, "2. Triangolo: tutti a portata fra loro (lato 3)", {{20.5, 10.5}, {23.5, 10.5}, {22.5, 13.5}})
+  case(s, "3. Quadrato di lato 3 (diagonale 4,2: tutti a portata)", {{30.5, 20.5}, {33.5, 20.5}, {30.5, 23.5}, {33.5, 23.5}})
+  case(s, "4. C fra due reti separate (A e B a 12, C a 6 da entrambi)", {{40.5, 0.5}, {52.5, 0.5}, {46.5, 0.5}})
+  case(s, "5. Gruppo fitto: 8 pali su un anello di raggio 3, poi I al centro",
+    {{63.5, 0.5}, {65.6, 1.4}, {66.5, 3.5}, {65.6, 5.6}, {63.5, 6.5}, {61.4, 5.6}, {60.5, 3.5}, {61.4, 1.4}, {63.5, 3.5}})
+  case(s, "6. Fila di tre, poi si toglie quello centrale (B)", {{80.5, 0.5}, {84.5, 0.5}, {88.5, 0.5}},
+    function(poles) poles[2].pole.destroy({raise_destroy = true}) end)
+  case(s, "7. Come 6 ma A e C a 7 (entro la portata): si toglie B", {{100.5, 0.5}, {104, 0.5}, {107.5, 0.5}},
+    function(poles) poles[2].pole.die() end)
+  helpers.write_file("wire-rules/report.txt", table.concat(out, "\n") .. "\n", false)
+  storage.shot = game.tick + 30
+end)
+
+script.on_event(defines.events.on_tick, function(e)
+  if storage.shot and e.tick == storage.shot then
+    for _, c in pairs({{x = 32, y = 22, n = "quadrato"}, {x = 63.5, y = 3.5, n = "gruppo"}, {x = 4.5, y = 0, n = "fila"}}) do
+      game.take_screenshot({surface = game.surfaces[1], position = {x = c.x, y = c.y - 1.5},
+        resolution = {x = 700, y = 600}, zoom = 2, daytime = 0, path = "wire-rules/" .. c.n .. ".png",
+        show_entity_info = false, force_render = true})
+    end
+  end
+  if storage.shot and e.tick == storage.shot + 5 then helpers.write_file("wire-rules/done.txt", "ok") end
+end)

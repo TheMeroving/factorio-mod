@@ -1,4 +1,6 @@
--- Gameplay: controller god.
+-- Gameplay: controller god, un solo filo visibile per palo.
+
+local wires = require("scripts/wires")
 
 local military_items = {
   ["pistol"] = true, ["submachine-gun"] = true, ["shotgun"] = true,
@@ -48,6 +50,8 @@ script.on_init(function()
   configure_freeplay()
   for _, player in pairs(game.players) do to_god(player) end
 end)
+
+wires.register()
 
 script.on_event(defines.events.on_player_created, function(event)
   to_god(game.get_player(event.player_index))
