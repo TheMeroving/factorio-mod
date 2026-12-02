@@ -13,8 +13,8 @@ import electric_common as ec  # noqa: E402
 import style  # noqa: E402
 
 OUT = sys.argv[sys.argv.index("--") + 1]
-MAST_H = 4.9
-ARM_Z = 4.55
+MAST_H = 2.9
+ARM_Z = 2.6
 ARM_HALF = 1.0
 POINTS = {}   # riempito da build(): estremita degli isolatori
 
@@ -25,9 +25,9 @@ def build(rig):
     root = ec.root_empty(rig)
     ec.box("found_1", (1.7, 1.7, 0.12), (0, 0, 0.06), dark, root, 0.03)
     ec.box("found_2", (1.1, 1.1, 0.14), (0, 0, 0.19), dark, root, 0.03)
-    ec.cone("mast", 0.3, 0.13, MAST_H, (0, 0, MAST_H / 2 + 0.26), grey, root, vertices=16)
-    ec.cylinder("band_low", 0.29, 0.16, (0, 0, 0.75), orange, root, vertices=16)
-    ec.cylinder("band_high", 0.165, 0.3, (0, 0, ARM_Z - 0.45), orange, root, vertices=16)
+    ec.cone("mast", 0.22, 0.1, MAST_H, (0, 0, MAST_H / 2 + 0.26), grey, root, vertices=16)
+    ec.cylinder("band_low", 0.215, 0.16, (0, 0, 0.6), orange, root, vertices=16)
+    ec.cylinder("band_high", 0.13, 0.26, (0, 0, ARM_Z - 0.35), orange, root, vertices=16)
     ec.box("arm", (2 * ARM_HALF, 0.16, 0.16), (0, 0, ARM_Z), steel, root, 0.03)
     for sx in (-1, 1):
         ec.beam(f"strut_{sx}", (sx * ARM_HALF * 0.75, 0, ARM_Z - 0.06), (0, 0, ARM_Z - 0.8), 0.07, steel, root)

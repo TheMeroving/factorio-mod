@@ -57,6 +57,14 @@ Script in `tools/blender/entities/` (`small_electric_pole.py`, `medium_electric_
 - **Verifica** (`power-check`): `--dump-data` passa; collegamenti identici al vanilla; fili
   agganciati alle punte degli isolatori, ombre dei fili coerenti con la luce.
 
+### Pali bassi e sottili (2026-12-03, prova dell'utente)
+Fusti più bassi e circa un quarto più sottili, scelti dall'utente dopo due prove a confronto:
+palo piccolo 1,7 caselle (era 3,2), medio 2,2 (era 3,9), grande 2,9 con la mensola a 2,6
+(era 4,9 e 4,55); sottostazione invariata. Le teste stanno sotto i tetti delle macchine.
+Effetto collaterale lasciato così per scelta dell'utente: con la caduta profonda del filo,
+a metà campata il filo scende quasi a terra davanti alle macchine (si può ridurre con
+`--height` di `tools/sheets/wire.py`).
+
 ### Collegamenti automatici e un solo filo visibile (2026-12-03)
 **Regole vanilla misurate** (scenario `tests/scenario/wire-rules`, palo piccolo, portata 7,5):
 il palo nuovo si collega al palo più vicino entro la portata; poi ad altri entro la portata

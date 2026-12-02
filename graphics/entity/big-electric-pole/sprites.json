@@ -3,10 +3,10 @@
     "filename": "__industrial-reskin__/graphics/entity/big-electric-pole/big-electric-pole.png",
     "priority": "high",
     "width": 133,
-    "height": 292,
+    "height": 202,
     "shift": [
       0.001562,
-      -1.65625
+      -0.953125
     ],
     "scale": 0.5,
     "frame_count": 1,
@@ -15,11 +15,11 @@
   "shadow": {
     "filename": "__industrial-reskin__/graphics/entity/big-electric-pole/big-electric-pole-shadow.png",
     "priority": "high",
-    "width": 486,
-    "height": 156,
+    "width": 330,
+    "height": 115,
     "shift": [
-      2.93125,
-      0.59375
+      1.7125,
+      0.273438
     ],
     "scale": 0.5,
     "draw_as_shadow": true,
@@ -30,10 +30,10 @@
     "filename": "__industrial-reskin__/graphics/entity/big-electric-pole/big-electric-pole-top.png",
     "priority": "high",
     "width": 133,
-    "height": 292,
+    "height": 202,
     "shift": [
       0.001562,
-      -1.65625
+      -0.953125
     ],
     "scale": 0.5,
     "frame_count": 1,
@@ -43,31 +43,31 @@
     "wire_copper": {
       "screen": [
         0.0,
-        -3.8523
+        -2.4381
       ],
       "shadow": [
-        6.5526,
-        1.6864
+        4.1471,
+        1.0673
       ]
     },
     "wire_red": {
       "screen": [
         0.9,
-        -3.0363
+        -1.6575
       ],
       "shadow": [
-        6.0646,
-        1.3292
+        3.7193,
+        0.7256
       ]
     },
     "wire_green": {
       "screen": [
         -0.9,
-        -3.0363
+        -1.6575
       ],
       "shadow": [
-        4.2646,
-        1.3292
+        1.9193,
+        0.7256
       ]
     }
   },
