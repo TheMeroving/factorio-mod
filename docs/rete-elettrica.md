@@ -85,6 +85,16 @@ gli altri vengono staccati e ricollegati con origine "script". Logica identica a
 - **Verifica** (`wire-rules`, report e screenshot `fila.png`, `quadrato.png`, `gruppo.png`):
   tutti i pali collegati in ogni caso; fila 2 fili visibili, quadrato 3 invece di 6, gruppo
   fitto una catena invece della ragnatela; i fili invisibili non compaiono.
+- **Regola aggiunta (2026-12-03, segnalazione dell'utente):** ogni palo che ha almeno un
+  collegamento ha almeno un filo visibile. La prima versione controllava solo il palo
+  nuovo: un palo isolato che riceveva solo un filo invisibile restava collegato senza fili
+  (nel report del caso "reti separate" era già visibile, non l'avevo notato), e dopo una
+  demolizione i vicini potevano restare con soli fili invisibili. Ora la regola si
+  controlla dopo ogni costruzione (palo nuovo e suoi vicini) e dopo ogni demolizione
+  (vicini del palo tolto, al tick successivo, quando il gioco li ha già ricollegati): se
+  manca un filo visibile, diventa visibile quello verso il palo collegato più vicino.
+  Lo scenario `wire-rules` ora conta le violazioni della regola (0) e ha tre casi di
+  demolizione in più (centro e bordo del gruppo fitto, centro di una catena fitta).
 - **Limite:** l'anteprima durante il trascinamento la disegna il gioco e mostra ancora tutti
   i fili possibili; dopo la posa ne resta visibile uno. I pali di una partita già esistente
   restano come sono (si convertono solo i pali posati da ora).

@@ -16,8 +16,9 @@ local function wires_of(pole, names)
   return list
 end
 
+storage.cases = storage.cases or {}
+
 local function case(surface, title, positions, after)
-  say("== " .. title)
   local names, poles = {}, {}
   for i, pos in pairs(positions) do
     local p = surface.create_entity({name = "small-electric-pole", position = pos, force = "player", raise_built = true})
@@ -26,24 +27,39 @@ local function case(surface, title, positions, after)
     poles[#poles + 1] = {label = label, pole = p}
   end
   if after then after(poles, names) end
-  for _, e in pairs(poles) do
-    if e.pole.valid then
-      local w = wires_of(e.pole, names)
-      say(string.format("  %s (%.1f, %.1f): %d fili -> %s", e.label, e.pole.position.x, e.pole.position.y,
-        #w, table.concat(w, " ")))
-    else
-      say("  " .. e.label .. ": rimosso")
+  storage.cases[#storage.cases + 1] = {title = title, poles = poles, names = names}
+end
+
+-- Report: fili per palo e controllo della regola "collegato => almeno un filo visibile".
+local function report()
+  local violations = 0
+  for _, cs in pairs(storage.cases) do
+    say("== " .. cs.title)
+    for _, e in pairs(cs.poles) do
+      if e.pole.valid then
+        local w = wires_of(e.pole, cs.names)
+        local visible = 0
+        for _, x in pairs(w) do if not x:find("%(inv%)") then visible = visible + 1 end end
+        local bad = #w > 0 and visible == 0
+        if bad then violations = violations + 1 end
+        say(string.format("  %s (%.1f, %.1f): %d fili, %d visibili -> %s%s", e.label, e.pole.position.x,
+          e.pole.position.y, #w, visible, table.concat(w, " "), bad and "   <== VIOLAZIONE" or ""))
+      else
+        say("  " .. e.label .. ": rimosso")
+      end
     end
   end
+  say("")
+  say("VIOLAZIONI (palo collegato senza fili visibili): " .. violations)
 end
 
 script.on_event(defines.events.on_player_created, function()
   local s = game.surfaces[1]
-  for _, e in pairs(s.find_entities_filtered({area = {{-10, -10}, {140, 30}}})) do
+  for _, e in pairs(s.find_entities_filtered({area = {{-10, -10}, {140, 40}}})) do
     if e.type ~= "character" then e.destroy() end
   end
   local tiles = {}
-  for x = -10, 140 do for y = -10, 30 do tiles[#tiles + 1] = {name = "landfill", position = {x, y}} end end
+  for x = -10, 140 do for y = -10, 40 do tiles[#tiles + 1] = {name = "landfill", position = {x, y}} end end
   s.set_tiles(tiles)
 
   case(s, "1. Tre pali in fila a 4 caselle (A-C a 8, fuori portata)", {{0.5, 0.5}, {4.5, 0.5}, {8.5, 0.5}})
@@ -56,13 +72,28 @@ script.on_event(defines.events.on_player_created, function()
     function(poles) poles[2].pole.destroy({raise_destroy = true}) end)
   case(s, "7. Come 6 ma A e C a 7 (entro la portata): si toglie B", {{100.5, 0.5}, {104, 0.5}, {107.5, 0.5}},
     function(poles) poles[2].pole.die() end)
-  helpers.write_file("wire-rules/report.txt", table.concat(out, "\n") .. "\n", false)
+  case(s, "8. Gruppo fitto, poi si toglie il centro (I)",
+    {{63.5, 15.5}, {65.5, 16.5}, {66.5, 18.5}, {65.5, 20.5}, {63.5, 21.5}, {61.5, 20.5}, {60.5, 18.5}, {61.5, 16.5}, {63.5, 18.5}},
+    function(poles) poles[9].pole.destroy({raise_destroy = true}) end)
+  case(s, "9. Gruppo fitto, poi si toglie un palo del bordo (B)",
+    {{83.5, 15.5}, {85.5, 16.5}, {86.5, 18.5}, {85.5, 20.5}, {83.5, 21.5}, {81.5, 20.5}, {80.5, 18.5}, {81.5, 16.5}, {83.5, 18.5}},
+    function(poles) poles[2].pole.destroy({raise_destroy = true}) end)
+  case(s, "10. Catena fitta di 5 (passo 3), poi si toglie il centro (C)",
+    {{100.5, 15.5}, {103.5, 15.5}, {106.5, 15.5}, {109.5, 15.5}, {112.5, 15.5}},
+    function(poles) poles[3].pole.destroy({raise_destroy = true}) end)
+  storage.report_at = game.tick + 10
   storage.shot = game.tick + 30
 end)
 
 script.on_event(defines.events.on_tick, function(e)
+  if storage.report_at and e.tick == storage.report_at then
+    report()
+    helpers.write_file("wire-rules/report.txt", table.concat(out, "\n") .. "\n", false)
+  end
   if storage.shot and e.tick == storage.shot then
-    for _, c in pairs({{x = 32, y = 22, n = "quadrato"}, {x = 63.5, y = 3.5, n = "gruppo"}, {x = 4.5, y = 0, n = "fila"}}) do
+    for _, c in pairs({{x = 32, y = 22, n = "quadrato"}, {x = 63.5, y = 3.5, n = "gruppo"}, {x = 4.5, y = 0, n = "fila"},
+        {x = 46.5, y = 0, n = "reti-separate"}, {x = 83.5, y = 18.5, n = "gruppo-senza-bordo"},
+        {x = 106.5, y = 15.5, n = "catena-senza-centro"}}) do
       game.take_screenshot({surface = game.surfaces[1], position = {x = c.x, y = c.y - 1.5},
         resolution = {x = 700, y = 600}, zoom = 2, daytime = 0, path = "wire-rules/" .. c.n .. ".png",
         show_entity_info = false, force_render = true})
