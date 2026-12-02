@@ -1,8 +1,8 @@
-"""Parti comuni delle entita elettriche (cabine e traliccio, docs/rete-elettrica.md).
+"""Parti comuni dei pali elettrici (docs/rete-elettrica.md, decisione del 2026-12-03).
 
 Ogni script in tools/blender/entities/ costruisce il modello con build(rig) e chiama
 render_static(): un frame di colore, l'ombra, l'icona e frames.json con i punti
-notevoli (spia, passacavo, attacchi dei fili) gia proiettati in coordinate di gioco:
+notevoli (attacchi dei fili) gia proiettati in coordinate di gioco:
 - "screen": spostamento sullo schermo in caselle rispetto al centro dell'entita, y in
   basso, come `shift` e `connection_points.wire` di Factorio;
 - "shadow": dove cade sul terreno l'ombra del punto, come `connection_points.shadow`.
@@ -54,6 +54,42 @@ def cylinder(name, radius, depth, location, material, parent, bevel=0.01, vertic
     return o
 
 
+def cone(name, r_bottom, r_top, depth, location, material, parent, vertices=8, bevel=0.01):
+    """Fusto rastremato (ottagonale con vertices=8), dal basso verso l'alto."""
+    bpy.ops.mesh.primitive_cone_add(vertices=vertices, radius1=r_bottom, radius2=r_top,
+                                    depth=depth, location=location)
+    o = bpy.context.active_object
+    o.name = name
+    if bevel:
+        m = o.modifiers.new("bevel", "BEVEL")
+        m.width = bevel
+        m.segments = 2
+        m.limit_method = "ANGLE"
+    o.data.materials.append(material)
+    o.parent = parent
+    return o
+
+
+def insulator(name, top, discs, radius, material, parent, hanging=False):
+    """Isolatore a dischi impilati. top = punto di aggancio in alto (o in basso se
+    hanging): restituisce il punto all'altra estremita, dove si aggancia il filo."""
+    x, y, z = top
+    step = radius * 0.55
+    for i in range(discs):
+        dz = -(i + 0.5) * step if hanging else (i + 0.5) * step
+        cylinder(f"{name}_disc_{i}", radius, step * 0.6, (x, y, z + dz), material, parent, bevel=0.006)
+    cylinder(f"{name}_core", radius * 0.35, step * discs, (x, y, z + (-1 if hanging else 1) * step * discs / 2),
+             material, parent, bevel=0)
+    return (x, y, z + (-1 if hanging else 1) * step * discs)
+
+
+def root_empty(rig):
+    bpy.ops.object.empty_add()
+    root = bpy.context.active_object
+    root.parent = rig.stretch
+    return root
+
+
 def beam(name, p0, p1, thickness, material, parent):
     """Asta a sezione quadrata da p0 a p1 (traliccio)."""
     p0, p1 = Vector(p0), Vector(p1)
@@ -82,10 +118,12 @@ def project(point, body_height, elevation=None, sun_azimuth=None, sun_elevation=
 
 
 def render_static(name, out, build, frame, center_shift, body_height, points,
-                  samples=64):
+                  samples=64, top_cut_z=None):
     """Rende colore e ombra (un frame), l'icona e scrive frames.json.
 
     points: {nome: (x, y, z)} nel sistema del modello (casella, z in alto).
+    top_cut_z: se dato, build_sheet.py produce anche lo sprite "top" con la sola parte
+    sopra questa quota (per l'integration_patch disegnata sopra i bracci degli inserter).
     """
     os.makedirs(out, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -99,6 +137,9 @@ def render_static(name, out, build, frame, center_shift, body_height, points,
             "shadow": [os.path.basename(res["shadow"])], "glow": [],
             "icon": "icon.png",
             "extra": {"points": {k: project(v, body_height) for k, v in points.items()}}}
+    if top_cut_z is not None:
+        # parte del palo sopra questa quota: ridisegnata sopra i bracci degli inserter
+        meta["top_cut"] = project((0, 0, top_cut_z), body_height)["screen"][1]
     with open(os.path.join(out, "frames.json"), "w") as fh:
         json.dump(meta, fh, indent=2)
     print("PUNTI", json.dumps(meta["extra"]["points"]))

@@ -1,4 +1,65 @@
-# Decisione 2026-12-01 — Rete elettrica: cabine senza fili
+# Rete elettrica
+
+## Decisione 2026-12-03 — pali sci-fi, fili e logica vanilla (prevale su tutto il resto)
+Le cabine senza fili sono abbandonate. Motivo: l'utente vuole vedere, mentre trascina un
+palo, se si collegherà; il gioco mostra l'anteprima del filo solo se i fili sono visibili,
+e l'API non dà la posizione del cursore per costruire un'alternativa (vedi le prove sotto).
+- Palo piccolo, palo medio, palo grande e sottostazione restano pali con i loro fili
+  vanilla (anteprima durante il trascinamento compresa), stessa logica, ricette, ricerche.
+- Cambia solo l'aspetto: pali moderni e sci-fi secondo `docs/style-guide.md`.
+- Tolti: fili nascosti (`draw_copper_wires = false`), spia di stato, sensore nascosto
+  `ir-pole-sensor`, cerchi di portata (restano nella cronologia di git, commit fd89de6).
+- **Filo nostro** (2026-12-03, richiesta dell'utente: i fili verticali tesi creavano un
+  effetto "griglia"): immagini globali `copper_wire` e `wire_shadow` sostituite (valgono per
+  tutti i pali e per l'anteprima), generate da `tools/sheets/wire.py`. La curva della caduta
+  è disegnata dentro l'immagine e il gioco la stira fra i pali; nessun parametro dell'API
+  la regola, e per i fili nord–sud il motore la schiaccia: restano dritti comunque. Scelte:
+  filo sottile (2 px della tela) grigio scuro `#4a4f57` all'85%, caduta più profonda (0,95
+  dell'altezza della tela contro ~0,55 del vanilla), ombra al 35%. Verificato su una griglia
+  4×4 di pali piccoli (`power-check`, `griglia.png`): fili orizzontali con curva morbida,
+  verticali sottili e poco visibili, ombre tenui.
+  **Correzioni dopo la prova dal vivo:** il grigio scuro era quasi invisibile → rame spento
+  `#b9773a` pieno, spessore 2,5. I fili si univano in un punto sopra i pali: il gioco fa
+  coincidere la **metà altezza** dell'immagine del filo con la linea fra i due agganci, e la
+  prima versione aveva le estremità in cima; ora le estremità stanno a metà e, per una
+  caduta più profonda, la tela è alta 128 px invece di 92 (dichiarato anche in
+  `data-final-fixes.lua`, letta da `graphics/wire/wire.lua` scritto da `wire.py`).
+  **Come il gioco disegna il filo** (misurato con un filo di prova a fasce colorate):
+  fili non verticali = immagine intera stesa fra i due pali, con la riga di metà sulla
+  linea degli agganci; fili verticali = linea sottile presa dalle **righe più basse**
+  dell'immagine. Quindi il fondo della curva deve toccare l'ultima riga della tela: nella
+  versione con la curva che si fermava 5 righe sopra il fondo i fili verticali sparivano
+  (segnalato dall'utente). Ora il fondo della curva è sull'ultima riga e i verticali sono
+  linee sottili color rame.
+- **Pali davanti ai bracci degli inserter** (segnalato dall'utente): lo sprite del palo non
+  ha un livello di disegno regolabile e i bracci stanno in un livello più alto. La parte del
+  palo sopra 0,9 caselle è ridisegnata come `integration_patch` nel livello
+  `higher-object-above` (sprite `<nome>-top.png`, prodotto da `build_sheet.py` tagliando lo
+  sprite del colore); la base resta nell'ordine normale. Verificato nella vetrina
+  (`showcase-zoom-*.png`): i fusti passano davanti ai bracci, i fili partono dagli isolatori.
+  Rischio noto: un'entità alta subito a sud del palo verrebbe coperta dalla parte alta.
+
+### Pali sci-fi, versione 1 (2026-12-03)
+Script in `tools/blender/entities/` (`small_electric_pole.py`, `medium_electric_pole.py`,
+`big_electric_pole.py`, `substation.py`), parti comuni in `tools/blender/electric_common.py`
+(fusti rastremati, isolatori a dischi, proiezione dei punti dei fili); comando
+`tools/build_entity.sh <nome>`; collegamento in `data-final-fixes.lua`, sezione 7.
+- **Linguaggio comune:** fusti in composito grigio chiaro su basi scure, fasce arancioni,
+  mensole d'acciaio, isolatori a dischi grigi; piede sul centro dell'entità come il vanilla,
+  filo di rame a un'altezza simile al vanilla.
+- **Palo piccolo:** fusto ottagonale sottile, testa d'acciaio con tre isolatori (rame al
+  centro, circuiti ai lati). Prima prova con la testa più stretta: illeggibile a 64 px.
+- **Palo medio:** fusto più robusto su base a gradino, anello a metà, mensola a T con puntoni.
+- **Palo grande:** monopalo tubolare su fondazione 2×2, mensola larga con isolatori appesi
+  (circuiti) e isolatore in cima (rame), due fasce arancioni.
+- **Sottostazione:** blocco trasformatore con alette d'acciaio a est e a ovest, fascia
+  arancione, coperchio scuro e tre isolatori passanti in cima.
+- **Verifica** (`power-check`): `--dump-data` passa; collegamenti identici al vanilla; fili
+  agganciati alle punte degli isolatori, ombre dei fili coerenti con la luce.
+
+---
+
+## Storico: decisione 2026-12-01 — cabine senza fili (abbandonata il 2026-12-03)
 
 > **Documento autonomo, prevale sul brief.** Se `docs/brief.md` che hai prevede, per la
 > fase 1b, la rete a lotti con cavi interrati o regole di collegamento modificate da script,
@@ -133,6 +194,26 @@ Codice in `scripts/cabins.lua`, richiamato da `control.lua`.
   cabine di quella rete diventano rosse; demolita una cabina, il suo sensore sparisce.
   Screenshot ravvicinati: spie verdi e rosse leggibili di giorno, con alone di notte.
 - **Non ancora visto in gioco:** lo stato giallo (energia scarsa ma non nulla).
+
+## LED nell'anteprima durante il trascinamento (richiesta dell'utente, 2026-12-03)
+Richiesta: tenendo in mano una cabina, il LED dell'anteprima dovrebbe dire, prima di
+piazzarla, se si collegherebbe alla rete (come l'anteprima del filo del traliccio).
+- **API 2.1 (doc-html/runtime-api.json):** non esiste la posizione del cursore mentre si
+  muove il mouse (solo entità selezionata e contenuto della mano), quindi uno script non può
+  disegnare nulla sull'anteprima.
+- **Provato `active_picture` / `light` del palo** ("disegnato quando il palo è collegato a
+  una rete elettrica"): acceso su tutte le cabine, anche isolate e senza sorgente. Per il
+  gioco ogni palo appartiene a una rete; non distingue niente. Prova annullata.
+- **Scelta dell'utente: cerchi di portata** (`scripts/reach.lua`). Mentre si tiene in mano
+  un palo P (oggetto o fantasma), attorno a ogni palo Q entro 64 caselle dalla camera si
+  disegna un cerchio di raggio min(portata P, portata Q) (`get_max_wire_distance`): è la
+  regola del gioco, quindi un palo piazzato dentro un cerchio si collega a Q. Cerchi
+  bianchi sottili, sul terreno, visibili solo a quel giocatore; ridisegnati quando cambia
+  l'oggetto in mano, quando la camera si sposta di oltre 16 caselle o quando un palo viene
+  costruito o tolto; tolti quando la mano non ha più un palo.
+- **Verifica** (`power-check`, `script-output/power-check/cerchi.txt` e `cerchi.png`): con il
+  palo piccolo in mano tutti i cerchi a 7,5; con il palo medio 7,5 attorno ai pali piccoli
+  e 9 attorno a medi, grandi e sottostazione; mano vuota, nessun cerchio.
 
 ## Fatto quando
 Un piccolo impianto è alimentato da micro cabine senza fili visibili, le spie mostrano

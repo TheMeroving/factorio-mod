@@ -285,21 +285,11 @@ for _, group in pairs({"production", "logistics"}) do
 end
 
 ---------------------------------------------------------------------------
--- 7. Rete elettrica (docs/rete-elettrica.md): logica vanilla invariata.
---    Le future cabine (palo piccolo, palo medio, sottostazione) non disegnano
---    i fili di rame; il palo grande (traliccio) li tiene.
+-- 7. Rete elettrica: logica e fili vanilla, solo grafica nuova dei pali
+--    (decisione del 2026-12-03, docs/rete-elettrica.md).
 ---------------------------------------------------------------------------
-for _, name in pairs({"small-electric-pole", "medium-electric-pole", "substation"}) do
-  local pole = data.raw["electric-pole"][name]
-  if pole then pole.draw_copper_wires = false end
-end
-log(log_prefix .. "fili di rame nascosti: small-electric-pole, medium-electric-pole, substation")
-
--- Grafica delle entita elettriche: cabine (palo piccolo, medio, sottostazione) e
--- traliccio (palo grande). Uno sprite solo (direction_count = 1) e un solo gruppo di
--- punti di aggancio, presi dal modello Blender (graphics/entity/<nome>/sprites.lua).
--- Le cabine agganciano il rame al passacavo (fili comunque non disegnati), il
--- traliccio all'isolatore in cima; rosso e verde (circuiti) sul tetto o sulla mensola.
+-- Grafica dei pali: uno sprite solo (direction_count = 1) e un solo gruppo di punti di
+-- aggancio dei fili, presi dal modello Blender (graphics/entity/<nome>/sprites.lua).
 do
   local function pole_sprite(l)
     return {filename = l.filename, priority = "extra-high", width = l.width, height = l.height,
@@ -310,8 +300,16 @@ do
     local s = sprites(name)
     local pole = data.raw["electric-pole"][name]
     local pt = s.points
-    local copper = pt.wire_copper or pt.cable_gland
+    local copper = pt.wire_copper
     pole.pictures = {layers = {pole_sprite(s.color), pole_sprite(s.shadow)}}
+    -- Parte alta del palo ridisegnata sopra i bracci degli inserter (che stanno in un
+    -- livello piu alto degli oggetti): la base resta nell'ordine normale.
+    if s.top then
+      local top = pole_sprite(s.top)
+      top.direction_count = nil
+      pole.integration_patch = top
+      pole.integration_patch_render_layer = "higher-object-above"
+    end
     pole.connection_points = {{
       wire = {copper = copper.screen, red = pt.wire_red.screen, green = pt.wire_green.screen},
       shadow = {copper = copper.shadow, red = pt.wire_red.shadow, green = pt.wire_green.shadow},
@@ -319,5 +317,16 @@ do
     set_icon(data.raw["item"][name], s.icon)
     set_icon(pole, s.icon)
   end
-  log(log_prefix .. "grafica nuova: cabine e traliccio")
+  log(log_prefix .. "grafica nuova: pali elettrici")
+end
+
+-- Filo di rame e sua ombra: immagini globali (tutti i pali e l'anteprima durante il
+-- trascinamento). La curva e disegnata dentro l'immagine; generate da tools/sheets/wire.py.
+do
+  local u = data.raw["utility-sprites"]["default"]
+  local wire = require("graphics/wire/wire")   -- altezza della tela scritta da wire.py
+  u.copper_wire.filename = "__industrial-reskin__/graphics/wire/copper-wire.png"
+  u.copper_wire.height = wire.height
+  u.wire_shadow.filename = "__industrial-reskin__/graphics/wire/wire-shadow.png"
+  u.wire_shadow.height = wire.height
 end

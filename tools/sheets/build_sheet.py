@@ -124,6 +124,22 @@ def main():
     else:
         layers = build_layers(meta, name, frames_dir, gfx_dir, rel)
 
+    # Parte alta dello sprite (sopra meta["top_cut"], y sullo schermo in caselle): stessa
+    # tela e stesso shift del colore, righe sotto il taglio trasparenti.
+    if meta.get("top_cut") is not None and "color" in layers:
+        col = layers["color"]
+        img = Image.open(os.path.join(gfx_dir, os.path.basename(col["filename"]))).convert("RGBA")
+        cut_row = int(round(img.height / 2 + (meta["top_cut"] - col["shift"][1]) * 64))
+        cut_row = max(0, min(img.height, cut_row))
+        px = img.load()
+        for y in range(cut_row, img.height):
+            for x in range(img.width):
+                px[x, y] = (0, 0, 0, 0)
+        filename = f"{name}-top.png"
+        img.save(os.path.join(gfx_dir, filename), optimize=True)
+        layers["top"] = dict(col, filename=f"__{MOD_NAME}__/{rel}/{filename}")
+        print("top", "taglio alla riga", cut_row, "di", img.height)
+
     # Dati aggiuntivi dello script Blender (es. punti di spia e fili) passati al Lua.
     layers.update(meta.get("extra", {}))
 

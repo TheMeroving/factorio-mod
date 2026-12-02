@@ -65,18 +65,11 @@ Nota di avvio: lanciando l'eseguibile fuori da Steam, Steam lo riavvia da sé ma
 argomenti; il primo processo termina subito, quindi gli script di prova devono aspettare
 il file di output, non il processo.
 
-## Fase 1b — Rete elettrica: cabine senza fili
-**Decisione del 2026-12-01: vale [`docs/rete-elettrica.md`](rete-elettrica.md)**, che
-sostituisce il piano precedente (lotti 16×16, palo nascosto per lotto, cavi interrati,
-collegamenti modificati da script, pali vanilla tolti dalle ricette): quel piano è rinviato
-alle "evoluzioni possibili" del documento.
-In sintesi: modifica solo cosmetica, logica elettrica vanilla invariata (coperture, portate,
-regole di collegamento, ricette, ricerche). Palo di legno e palo medio diventano micro
-cabine piccola e media, la sottostazione cabina grande, tutte con fili di rame nascosti e
-una spia di stato verde/rossa disegnata con l'API di rendering; il palo grande diventa un
-traliccio con fili visibili ma sobri; un filo dedicato collega cabina e traliccio.
-- **Fatto quando:** vedi il documento (impianto alimentato da micro cabine senza fili, spie
-  corrette, due zone collegate da tralicci con i collegamenti cabina–traliccio disegnati).
+## Fase 1b — Rete elettrica: pali sci-fi
+**Decisione del 2026-12-03, in [`docs/rete-elettrica.md`](rete-elettrica.md):** logica, fili e
+anteprima del filo vanilla; solo restyling moderno e sci-fi di palo piccolo, palo medio,
+palo grande e sottostazione. Le due proposte precedenti (lotti con cavi interrati; cabine
+senza fili con spia di stato) sono state abbandonate: il documento spiega perché.
 
 ## Fase 2 — Pipeline Blender
 - Script Python headless (`blender -b -P ...`) che generano i modelli in modo procedurale.

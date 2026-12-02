@@ -32,7 +32,7 @@ local function inserter(surface, pos)
 end
 
 local function pole(surface, pos)
-  return surface.create_entity({name = "small-electric-pole", position = pos, force = "player"})
+  return surface.create_entity({name = "small-electric-pole", position = pos, force = "player", raise_built = true})
 end
 
 local function build(surface)
@@ -141,6 +141,12 @@ script.on_event(defines.events.on_tick, function(e)
   for k, v in pairs(counts) do lines[#lines + 1] = k .. ": " .. v end
   table.sort(lines)
   helpers.write_file("showcase-status.txt", table.concat(lines, "\n") .. "\n", false)
+  for i, dt in pairs({0, 8, 16}) do
+    -- primo piano: pali vicino agli inserter (ordine di disegno) e agganci dei fili
+    game.take_screenshot({surface = game.surfaces[1], position = {x = 5, y = 1.5},
+      resolution = {x = 900, y = 600}, zoom = 3, path = "showcase-zoom-" .. i .. ".png",
+      show_entity_info = false, force_render = true})
+  end
   game.take_screenshot({surface = game.surfaces[1], position = {x = 7, y = 13},
     resolution = {x = 1400, y = 1100}, zoom = 1, path = "showcase-check.png",
     show_entity_info = false, force_render = true})

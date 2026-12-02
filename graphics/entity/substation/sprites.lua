@@ -3,9 +3,9 @@ return {
   color = {
     filename = "__industrial-reskin__/graphics/entity/substation/substation.png",
     priority = "high",
-    width = 124,
-    height = 131,
-    shift = {-0.003125, -0.378125},
+    width = 123,
+    height = 156,
+    shift = {0.001562, -0.55},
     scale = 0.5,
     frame_count = 1,
     line_length = 1,
@@ -13,30 +13,36 @@ return {
   shadow = {
     filename = "__industrial-reskin__/graphics/entity/substation/substation-shadow.png",
     priority = "high",
-    width = 197,
-    height = 99,
-    shift = {0.598437, 0.1375},
+    width = 248,
+    height = 109,
+    shift = {1.009375, 0.192188},
     scale = 0.5,
     draw_as_shadow = true,
     frame_count = 1,
     line_length = 1,
   },
+  top = {
+    filename = "__industrial-reskin__/graphics/entity/substation/substation-top.png",
+    priority = "high",
+    width = 123,
+    height = 156,
+    shift = {0.001562, -0.55},
+    scale = 0.5,
+    frame_count = 1,
+    line_length = 1,
+  },
   points = {
-    status_light = {
-      screen = {-0.12, -0.6859},
-      shadow = {1.4676, 0.6561},
+    wire_green = {
+      screen = {-0.34, -1.5033},
+      shadow = {2.1569, 0.6073},
     },
-    cable_gland = {
-      screen = {0.55, 0.5091},
-      shadow = {0.7424, 0.6718},
+    wire_copper = {
+      screen = {0.0, -1.5344},
+      shadow = {2.5498, 0.6209},
     },
     wire_red = {
-      screen = {0.5, -1.2374},
-      shadow = {2.0034, 0.0334},
-    },
-    wire_green = {
-      screen = {-0.7, -1.2374},
-      shadow = {0.8034, 0.0334},
+      screen = {0.34, -1.5033},
+      shadow = {2.8369, 0.6073},
     },
   },
   icon = {

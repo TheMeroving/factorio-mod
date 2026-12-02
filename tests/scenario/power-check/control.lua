@@ -1,4 +1,4 @@
--- Verifiche di fase 0 della rete elettrica (docs/rete-elettrica.md).
+-- Prova della rete elettrica: collegamenti, statistiche, screenshot dei pali e dei fili.
 -- Scrive script-output/power-check/report.txt e scatta screenshot dei fili.
 
 local report = {}
@@ -11,12 +11,12 @@ local function make(surface, name, pos)
 end
 
 local function build(surface)
-  local area = {{-30, -15}, {40, 20}}
+  local area = {{-32, -18}, {40, 20}}
   for _, e in pairs(surface.find_entities_filtered({area = area})) do
     if e.type ~= "character" then e.destroy() end
   end
   local tiles = {}
-  for x = -30, 40 do for y = -15, 20 do tiles[#tiles + 1] = {name = "landfill", position = {x, y}} end end
+  for x = -32, 40 do for y = -18, 20 do tiles[#tiles + 1] = {name = "landfill", position = {x, y}} end end
   surface.set_tiles(tiles)
 
   local p = {}
@@ -53,11 +53,11 @@ local function build(surface)
   am4.set_recipe("iron-gear-wheel")
   am4.insert({name = "iron-plate", count = 50})
   storage.am_low = am4
+  -- griglia 4x4 di pali piccoli (passo 6): mostra l'effetto "griglia" dei fili
+  for gx = 0, 3 do for gy = 0, 3 do
+    make(surface, "small-electric-pole", {-26.5 + gx * 6, -13.5 + gy * 6})
+  end end
   storage.poles = p
-  storage.sensors = {}
-  for k, pole in pairs(p) do
-    storage.sensors[k] = surface.create_entity({name = "ir-pole-sensor", position = pole.position, force = "player"})
-  end
 end
 
 local function copper_links(pole)
@@ -112,12 +112,6 @@ script.on_event(defines.events.on_tick, function(e)
           b.output - (a.output or 0)))
       end
     end
-    say("== Verifica 3 (riserva): serbatoio del sensore nascosto, 0 = vuoto, 1 = pieno")
-    for k, sensor in pairs(storage.sensors) do
-      if sensor and sensor.valid then
-        say(string.format("%-12s %.2f", k, sensor.energy / sensor.electric_buffer_size))
-      else say(k .. " sensore non creato") end
-    end
     local names = {}
     for k, v in pairs(defines.entity_status) do names[v] = k end
     say("stato della macchina sulla rete debole: " .. tostring(names[storage.am_low.status]))
@@ -139,34 +133,20 @@ script.on_event(defines.events.on_tick, function(e)
       position = {x = -5, y = 0}, resolution = {x = 1400, y = 800}, zoom = 1.5, daytime = 0,
       path = "power-check/holding-pole.png", show_gui = false, force_render = true})
   end
-  -- Spie di stato (scripts/cabins.lua)
-  local function spie(titolo)
-    local lines = {"== " .. titolo}
-    local states = remote.call("industrial-reskin", "cabin_states")
-    table.sort(states, function(a, b) return a.x < b.x or (a.x == b.x and a.y < b.y) end)
-    for _, c in pairs(states) do
-      local label = "?"
-      for k, pole in pairs(storage.poles) do
-        if pole.valid and pole.unit_number == c.unit then label = k end
-      end
-      lines[#lines + 1] = string.format("%-12s %-22s %s", label, c.name, c.state)
-    end
-    lines[#lines + 1] = "sensori esistenti: " .. remote.call("industrial-reskin", "sensor_count")
-    helpers.write_file("power-check/spie.txt", table.concat(lines, "\n") .. "\n", true)
-  end
-  if t == 120 then spie("Spie dopo la costruzione") end
+  -- Primo piano dei pali (zoom 3) di giorno e di notte.
   if t == 125 then
-    for _, pos in pairs({{x = -5, y = 0}, {x = 34, y = -1}, {x = -18, y = 5}, {x = 12, y = 9}}) do
+    for _, pos in pairs({{x = -5, y = -1}, {x = 2, y = -1}, {x = 34, y = -2}}) do
       for _, dt in pairs({0, 0.5}) do
-        game.take_screenshot({surface = game.surfaces[1], position = pos, resolution = {x = 640, y = 400},
-          zoom = 3, daytime = dt, path = string.format("power-check/spie-%d-%d-%s.png", pos.x, pos.y, dt == 0 and "giorno" or "notte"),
+        game.take_screenshot({surface = game.surfaces[1], position = pos, resolution = {x = 800, y = 600},
+          zoom = 3, daytime = dt, path = string.format("power-check/pali-%d-%d-%s.png", pos.x, pos.y, dt == 0 and "giorno" or "notte"),
           show_entity_info = false, force_render = true})
       end
     end
   end
-  if t == 210 then storage.main_source.destroy() end
-  if t == 330 then spie("Spie 2 secondi dopo aver tolto la sorgente principale") end
-  if t == 335 then storage.poles.isolated.destroy({raise_destroy = true}) end
-  if t == 340 then spie("Spie dopo aver demolito la cabina isolata") end
-  if t == 345 then helpers.write_file("power-check/done.txt", "ok") end
+  if t == 130 then
+    game.take_screenshot({surface = game.surfaces[1], position = {x = -17.5, y = -4.5},
+      resolution = {x = 1200, y = 1200}, zoom = 2, daytime = 0, path = "power-check/griglia.png",
+      show_entity_info = false, force_render = true})
+  end
+  if t == 200 then helpers.write_file("power-check/done.txt", "ok") end
 end)
