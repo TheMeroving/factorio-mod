@@ -1,0 +1,126 @@
+{
+  "north": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/splitter/splitter-north.png",
+      "priority": "high",
+      "width": 135,
+      "height": 55,
+      "shift": [
+        -0.007812,
+        -0.195312
+      ],
+      "scale": 0.5,
+      "frame_count": 32,
+      "line_length": 8
+    },
+    "shadow": {
+      "filename": "__industrial-reskin__/graphics/entity/splitter/splitter-north-shadow.png",
+      "priority": "high",
+      "width": 162,
+      "height": 46,
+      "shift": [
+        0.234375,
+        0.0625
+      ],
+      "scale": 0.5,
+      "draw_as_shadow": true,
+      "frame_count": 1,
+      "line_length": 1,
+      "repeat_count": 32
+    }
+  },
+  "east": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/splitter/splitter-east.png",
+      "priority": "high",
+      "width": 38,
+      "height": 157,
+      "shift": [
+        0.015625,
+        -0.179688
+      ],
+      "scale": 0.5,
+      "frame_count": 32,
+      "line_length": 8
+    },
+    "shadow": {
+      "filename": "__industrial-reskin__/graphics/entity/splitter/splitter-east-shadow.png",
+      "priority": "high",
+      "width": 74,
+      "height": 143,
+      "shift": [
+        0.34375,
+        0.070312
+      ],
+      "scale": 0.5,
+      "draw_as_shadow": true,
+      "frame_count": 1,
+      "line_length": 1,
+      "repeat_count": 32
+    }
+  },
+  "south": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/splitter/splitter-south.png",
+      "priority": "high",
+      "width": 135,
+      "height": 59,
+      "shift": [
+        -0.007812,
+        -0.164062
+      ],
+      "scale": 0.5,
+      "frame_count": 32,
+      "line_length": 8
+    },
+    "shadow": {
+      "filename": "__industrial-reskin__/graphics/entity/splitter/splitter-south-shadow.png",
+      "priority": "high",
+      "width": 162,
+      "height": 41,
+      "shift": [
+        0.234375,
+        0.085938
+      ],
+      "scale": 0.5,
+      "draw_as_shadow": true,
+      "frame_count": 1,
+      "line_length": 1,
+      "repeat_count": 32
+    }
+  },
+  "west": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/splitter/splitter-west.png",
+      "priority": "high",
+      "width": 38,
+      "height": 157,
+      "shift": [
+        -0.015625,
+        -0.179688
+      ],
+      "scale": 0.5,
+      "frame_count": 32,
+      "line_length": 8
+    },
+    "shadow": {
+      "filename": "__industrial-reskin__/graphics/entity/splitter/splitter-west-shadow.png",
+      "priority": "high",
+      "width": 77,
+      "height": 143,
+      "shift": [
+        0.320312,
+        0.070312
+      ],
+      "scale": 0.5,
+      "draw_as_shadow": true,
+      "frame_count": 1,
+      "line_length": 1,
+      "repeat_count": 32
+    }
+  },
+  "icon": {
+    "filename": "__industrial-reskin__/graphics/icons/splitter.png",
+    "size": 64
+  }
+}

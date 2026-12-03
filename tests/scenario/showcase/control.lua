@@ -108,7 +108,7 @@ script.on_event(defines.events.on_player_created, function(e)
   -- Inventario per provare a mano: pali di tutti i tipi e le entita con grafica nostra.
   for _, it in pairs({{"small-electric-pole", 50}, {"medium-electric-pole", 50},
       {"big-electric-pole", 50}, {"substation", 20}, {"assembling-machine-1", 20},
-      {"stone-furnace", 20}, {"inserter", 50}, {"transport-belt", 200}, {"underground-belt", 50}}) do
+      {"stone-furnace", 20}, {"inserter", 50}, {"transport-belt", 200}, {"underground-belt", 50}, {"splitter", 50}}) do
     try("inventario " .. it[1], function() p.insert({name = it[1], count = it[2]}) end)
   end
   try("barra rapida", function()

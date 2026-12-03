@@ -294,6 +294,24 @@ Comando: `tools/build_entity.sh underground-belt`; modello in
   12 piastre passano in ognuna; cofani sul lato del tunnel in tutte le direzioni.
 - **Da rivedere:** righe con carico laterale uguali alle normali.
 
+### splitter, versione 1 (2026-12-04)
+Comando: `tools/build_entity.sh splitter` (4 direzioni × 32 frame); modello in
+`tools/blender/entities/splitter.py`; collegamento in `data-final-fixes.lua`.
+- **Nastro:** è già il nostro (stesso set di animazione). Si rifà la struttura
+  (`structure`, una animazione per direzione, ombra statica ripetuta); `structure_patch`
+  vuoto in tutte le direzioni.
+- **Modello:** portale basso a cavallo dei due nastri: piloni laterali scuri, divisore
+  centrale a cuneo con strisce di pericolo fra i nastri, carter scuro con bordo a strisce
+  sul lato d'ingresso, due rulli d'acciaio con 4 razze gialle che girano in versi opposti
+  (90° su 32 frame, ciclo chiuso). Piatto come il nastro (profondità × √2, piede a terra).
+- **Verifica** (scenario `tests/scenario/splitter-check`, una linea per direzione con le
+  piastre solo sulla corsia sinistra): le piastre si dividono sui due nastri d'uscita
+  (12 e 13 in ogni direzione); primi piani `nord/est/sud/ovest.png`; rulli in movimento in
+  23 intervalli su 23 della sequenza.
+- **Animazione:** come nel vanilla la struttura avanza solo mentre passano oggetti e si ferma
+  10 tick dopo (`structure_animation_movement_cooldown`): rulli fermi su nastro vuoto è
+  voluto (l'utente ha scelto di tenerlo così, 2026-12-04).
+
 ### Icone (2026-12-01)
 `tools/blender/icon.py` rende l'entità a 256 px con la stessa vista del gioco, inquadrata
 sui vertici del modello e con le parti emissive accese (compresa la fiamma); `build_sheet.py`

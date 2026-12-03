@@ -269,6 +269,19 @@ do
   log(log_prefix .. "grafica nuova: underground-belt")
 end
 
+do
+  -- Splitter: il nastro e gia il nostro; qui la struttura animata (32 frame per
+  -- direzione, rulli che girano col nastro) con l'ombra statica ripetuta.
+  local s = sprites("splitter")
+  local sp = data.raw["splitter"]["splitter"]
+  local empty = {filename = "__core__/graphics/empty.png", priority = "extra-high", width = 1, height = 1}
+  for _, dir in pairs({"north", "east", "south", "west"}) do
+    sp.structure[dir] = {layers = {s[dir].color, s[dir].shadow}}
+    sp.structure_patch[dir] = empty
+  end
+  log(log_prefix .. "grafica nuova: splitter")
+end
+
 ---------------------------------------------------------------------------
 -- 5. Icone (64x64) per oggetto ed entita; le ricette senza icona propria
 --    usano quella del prodotto.
@@ -287,6 +300,7 @@ for _, entry in pairs({
   {"inserter", "inserter"},
   {"transport-belt", "transport-belt"},
   {"underground-belt", "underground-belt"},
+  {"splitter", "splitter"},
 }) do
   local name, entity_type = entry[1], entry[2]
   local icon = sprites(name).icon
