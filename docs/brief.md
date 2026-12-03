@@ -312,6 +312,28 @@ Comando: `tools/build_entity.sh splitter` (4 direzioni × 32 frame); modello in
   10 tick dopo (`structure_animation_movement_cooldown`): rulli fermi su nastro vuoto è
   voluto (l'utente ha scelto di tenerlo così, 2026-12-04).
 
+### Casse come moduli di stoccaggio, versione 1 (2026-12-04)
+Decisione dell'utente ("via di mezzo"): le tre casse restano, con la stessa capacità del
+vanilla (legno 16, ferro 32, acciaio 48 slot), ridisegnate come moduli di stoccaggio 1×1;
+in più arriverà un **magazzino**, entità nuova più grande (dimensioni, capacità, ricetta e
+sblocco da decidere).
+Comandi: `tools/build_entity.sh wooden-chest` (e `iron-chest`, `steel-chest`); modello comune
+in `tools/blender/storage_common.py`; collegamento in `data-final-fixes.lua` (`picture` con
+colore e ombra, icone nella sezione 5).
+- **Modello:** zoccolo scuro e corpo 0,8 × 0,72 × 0,56 caselle; tre toni distinguibili anche
+  in bianco e nero: legno = chiaro (grigio, coperchio chiaro, targhetta gialla), ferro =
+  medio (acciaio verniciato opaco, coperchio chiaro con bordino scuro, costole e maniglia),
+  acciaio = scuro (metallo scuro, montanti d'acciaio agli angoli, fascia a strisce di
+  pericolo). Il ferro in acciaio metallico era troppo scuro, quasi uguale all'acciaio.
+- **Verifica** (scenario `tests/scenario/chest-check`): le tre affiancate, un blocco 3×3
+  misto e una linea nastro → inserter → cassa → inserter → cassa per ciascuna. Slot 16/32/48;
+  le piastre arrivano alla seconda cassa (8 su 8 in tutte e tre); moduli centrati sulla
+  casella, ombre verso destra come il resto, si distinguono anche accostati.
+- **Cassa infinita** (solo editor e scenari, la vetrina la usa come sorgente e scarico):
+  variante `infinity` dello stesso modulo, corpo scuro con coperchio e fascia azzurri (hmi).
+  Aggiunta su segnalazione dell'utente (nella vetrina vedeva ancora le casse vanilla viola);
+  verificata nella vetrina.
+
 ### Icone (2026-12-01)
 `tools/blender/icon.py` rende l'entità a 256 px con la stessa vista del gioco, inquadrata
 sui vertici del modello e con le parti emissive accese (compresa la fiamma); `build_sheet.py`

@@ -282,6 +282,18 @@ do
   log(log_prefix .. "grafica nuova: splitter")
 end
 
+-- Casse: moduli di stoccaggio 1x1 (decisione del 2026-12-04, "via di mezzo"): stessa
+-- capacita del vanilla (16/32/48), grafica nuova. Scala di tono chiaro/medio/scuro.
+-- La cassa infinita (solo editor e scenari di prova, es. la vetrina) ha un modulo azzurro.
+for _, name in pairs({"wooden-chest", "iron-chest", "steel-chest", "infinity-chest"}) do
+  local s = sprites(name)
+  local c = data.raw["container"][name] or data.raw["infinity-container"][name]
+  if c then
+    c.picture = {layers = {s.color, s.shadow}}
+    log(log_prefix .. "grafica nuova: " .. name)
+  end
+end
+
 ---------------------------------------------------------------------------
 -- 5. Icone (64x64) per oggetto ed entita; le ricette senza icona propria
 --    usano quella del prodotto.
@@ -301,6 +313,10 @@ for _, entry in pairs({
   {"transport-belt", "transport-belt"},
   {"underground-belt", "underground-belt"},
   {"splitter", "splitter"},
+  {"wooden-chest", "container"},
+  {"iron-chest", "container"},
+  {"steel-chest", "container"},
+  {"infinity-chest", "infinity-container"},
 }) do
   local name, entity_type = entry[1], entry[2]
   local icon = sprites(name).icon
