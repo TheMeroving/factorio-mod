@@ -246,6 +246,29 @@ do
   log(log_prefix .. "grafica nuova: transport-belt")
 end
 
+do
+  -- Nastro sotterraneo: il nastro e gia il nostro (stesso set di animazione del
+  -- transport-belt); qui il cofano del tunnel. Righe del foglio: uscita, ingresso,
+  -- uscita e ingresso con carico laterale; colonne N, E, S, O.
+  local s = sprites("underground-belt")
+  local ug = data.raw["underground-belt"]["underground-belt"]
+  local function row(i)
+    return {sheets = {
+      {filename = s.color.filename, priority = "extra-high", width = s.color.size,
+       height = s.color.size, y = i * s.color.size, scale = s.color.scale},
+      {filename = s.shadow.filename, priority = "extra-high", width = s.shadow.size,
+       height = s.shadow.size, y = i * s.shadow.size, scale = s.shadow.scale, draw_as_shadow = true},
+    }}
+  end
+  ug.structure.direction_out = row(0)
+  ug.structure.direction_in = row(1)
+  ug.structure.direction_out_side_loading = row(2)
+  ug.structure.direction_in_side_loading = row(3)
+  ug.structure.back_patch = nil
+  ug.structure.front_patch = nil
+  log(log_prefix .. "grafica nuova: underground-belt")
+end
+
 ---------------------------------------------------------------------------
 -- 5. Icone (64x64) per oggetto ed entita; le ricette senza icona propria
 --    usano quella del prodotto.
@@ -263,6 +286,7 @@ for _, entry in pairs({
   {"stone-furnace", "furnace"},
   {"inserter", "inserter"},
   {"transport-belt", "transport-belt"},
+  {"underground-belt", "underground-belt"},
 }) do
   local name, entity_type = entry[1], entry[2]
   local icon = sprites(name).icon

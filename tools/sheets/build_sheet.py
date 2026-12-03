@@ -19,7 +19,7 @@ import sys
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from sprite_crop import crop_layer  # noqa: E402
+from sprite_crop import crop_layer, _as_shadow  # noqa: E402
 
 MOD_NAME = "industrial-reskin"
 LINE_LENGTH = 8
@@ -117,6 +117,26 @@ def main():
         layers = {"belt": {"filename": f"__{MOD_NAME}__/{rel}/{filename}", "priority": "extra-high",
                            "size": size, "scale": 0.5, "frame_count": nf, "direction_count": nv}}
         print("belt", img.size, nv, "varianti x", nf, "frame")
+    elif "grid" in meta:
+        # Foglio a righe (varianti) e colonne (direzioni) su tele fisse, colore e ombra
+        # separati (es. cofano dei nastri sotterranei).
+        g = meta["grid"]
+        size, cols, nrows = g["size"], g["cols"], len(g["rows"])
+        layers = {"grid_rows": g["rows"]}
+        for kind in ("color", "shadow"):
+            files = g.get(kind, [])
+            if not files:
+                continue
+            img = Image.new("RGBA", (size * cols, size * nrows), (0, 0, 0, 0))
+            for i, f in enumerate(files):
+                frame = Image.open(os.path.join(frames_dir, f)).convert("RGBA")
+                if kind == "shadow":
+                    frame = _as_shadow(frame)
+                img.paste(frame, ((i % cols) * size, (i // cols) * size))
+            filename = f"{name}{SUFFIX[kind]}.png"
+            img.save(os.path.join(gfx_dir, filename), optimize=True)
+            layers[kind] = {"filename": f"__{MOD_NAME}__/{rel}/{filename}", "size": size, "scale": 0.5}
+            print("grid", kind, img.size)
     elif "parts" in meta:
         # Entita a pezzi (es. inserter): sprites.lua = {pezzo = {color, shadow, ...}}
         layers = {pname: build_layers(part, f"{name}-{pname}", frames_dir, gfx_dir, rel)

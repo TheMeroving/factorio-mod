@@ -266,6 +266,34 @@ nello script Blender rigenera solo l'icona). Modello in
   lettore di circuito.
 - **Icona** del nastro e scheda **Logistica** del menu con l'icona del nastro.
 
+### underground-belt, versione 1 (2026-12-04)
+Comando: `tools/build_entity.sh underground-belt`; modello in
+`tools/blender/entities/underground_belt.py`; foglio a griglia assemblato da
+`build_sheet.py` (`grid`); collegamento in `data-final-fixes.lua`.
+- **Nastro:** è già il nostro (stesso set di animazione del transport-belt). Si rifà solo il
+  cofano del tunnel (`structure`): foglio 768×768 come il vanilla, riquadri 192×192 (3×3
+  caselle), righe uscita / ingresso / uscita e ingresso con carico laterale, colonne
+  N, E, S, O; ombra in un foglio a parte. `back_patch` e `front_patch` vanilla tolti.
+- **Quale riquadro usa il gioco** (misurato con un foglio di prova etichettato, scenario
+  `tests/scenario/underground-check`): ingresso = riga IN, colonna = direzione di marcia;
+  uscita = riga OUT, colonna = direzione **opposta** a quella di marcia. Quindi la colonna è
+  sempre il lato del tunnel. **Prima versione sbagliata:** l'uscita aveva il cofano dal lato
+  opposto, cioè era disegnata come un ingresso.
+- **Modello** (proposta B "cassone", scelta dall'utente fra tre provate in gioco: A portale
+  con terrapieno, B cassone con freccia, C botola; la prima versione a cuneo con frecce
+  piccole era "non comprensibile"): scatola bassa in metallo scuro sul lato del tunnel,
+  coperchio d'acciaio, bocca bordata a strisce di pericolo, interno nero, una freccia gialla
+  grande sul coperchio (uscita: verso la bocca; ingresso: verso il tunnel). La freccia è un
+  solo poligono (asta + punta): con due bracci separati la cuspide non combaciava
+  (segnalato dall'utente).
+- **Difetto corretto in `electric_common.box`:** `transform_apply` con i valori predefiniti
+  incorporava anche la posizione nella geometria, quindi le rotazioni giravano attorno
+  all'origine del modello; ora si applica solo la scala. I pali già fatti non cambiano
+  (verificato pixel per pixel sul palo piccolo).
+- **Verifica:** 4 linee nastro → ingresso → 3 caselle → uscita → nastro, una per direzione:
+  12 piastre passano in ognuna; cofani sul lato del tunnel in tutte le direzioni.
+- **Da rivedere:** righe con carico laterale uguali alle normali.
+
 ### Icone (2026-12-01)
 `tools/blender/icon.py` rende l'entità a 256 px con la stessa vista del gioco, inquadrata
 sui vertici del modello e con le parti emissive accese (compresa la fiamma); `build_sheet.py`

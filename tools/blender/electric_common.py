@@ -25,7 +25,10 @@ def box(name, size, location, material, parent, bevel=0.02, rotation=(0, 0, 0)):
     o = bpy.context.active_object
     o.name = name
     o.scale = size
-    bpy.ops.object.transform_apply(scale=True)
+    # solo la scala: posizione e rotazione restano dell'oggetto, cosi le rotazioni
+    # avvengono attorno al centro del pezzo (con i default si applicava anche la
+    # posizione e le rotazioni giravano attorno all'origine del modello)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     o.rotation_euler = rotation
     if bevel:
         m = o.modifiers.new("bevel", "BEVEL")

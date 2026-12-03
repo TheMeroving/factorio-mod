@@ -58,7 +58,7 @@ def main():
     frame = int(args[args.index("--frame") + 1]) if "--frame" in args else 0
     night = "--night" in args
     meta = json.load(open(os.path.join(frames_dir, "frames.json")))
-    if "parts" in meta or "belt" in meta:
+    if "parts" in meta or "belt" in meta or "grid" in meta:
         # Entita a pezzi (es. inserter): il gioco le compone da se, si verificano in
         # partita con tests/scenario/visual-check.
         print("anteprima non disponibile per entita a pezzi:", meta["name"])
