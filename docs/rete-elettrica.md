@@ -95,6 +95,21 @@ gli altri vengono staccati e ricollegati con origine "script". Logica identica a
   manca un filo visibile, diventa visibile quello verso il palo collegato più vicino.
   Lo scenario `wire-rules` ora conta le violazioni della regola (0) e ha tre casi di
   demolizione in più (centro e bordo del gruppo fitto, centro di una catena fitta).
+- **Regola 4 (2026-12-04, richiesta dell'utente):** seguendo i fili visibili, da ogni palo si
+  arriva a una fonte di energia, se la rete ne ha una. Fonte = generatore, motore a
+  vapore, pannello solare, accumulatore, interfaccia d'energia, ecc. nell'area di
+  alimentazione di un palo. `fix_network` in `scripts/wires.lua`: calcola per ogni palo la
+  distanza dalla fonte in numero di collegamenti, raggruppa i pali uniti da fili visibili
+  e, finché un gruppo non contiene fonti, rende visibile il collegamento invisibile che
+  porta più vicino alla fonte. Si ricalcola quando si costruisce o si toglie un palo e
+  quando si costruisce o si toglie una fonte. Le reti senza fonte restano con la sola
+  regola 3. Nota sulle prestazioni: il ricalcolo visita tutta la rete coinvolta a ogni
+  modifica; da misurare su reti grandi.
+- **Verifica** (`wire-rules`, casi 11 e 12, screenshot `ramo-morto.png`, `fonte-aggiunta.png`):
+  ramo morto (palo più vicino a un palo isolato che al palo sulla fonte): diventano
+  visibili entrambi i fili; gruppo fitto con fonte aggiunta dopo: tutti i pali arrivano
+  alla fonte. Report: 0 violazioni di "palo collegato senza fili visibili" e 0 di "palo che
+  non arriva alla fonte".
 - **Limite:** l'anteprima durante il trascinamento la disegna il gioco e mostra ancora tutti
   i fili possibili; dopo la posa ne resta visibile uno. I pali di una partita già esistente
   restano come sono (si convertono solo i pali posati da ora).

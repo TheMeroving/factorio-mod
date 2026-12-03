@@ -18,7 +18,16 @@ end
 
 storage.cases = storage.cases or {}
 
-local function case(surface, title, positions, after)
+local function source(surface, pos)
+  local e = surface.create_entity({name = "electric-energy-interface", position = pos, force = "player",
+    raise_built = true})
+  e.power_production = 1e6
+  e.electric_buffer_size = 1e6
+  return e
+end
+
+local function case(surface, title, positions, after, sources_before)
+  for _, pos in pairs(sources_before or {}) do source(surface, pos) end
   local names, poles = {}, {}
   for i, pos in pairs(positions) do
     local p = surface.create_entity({name = "small-electric-pole", position = pos, force = "player", raise_built = true})
@@ -51,6 +60,43 @@ local function report()
   end
   say("")
   say("VIOLAZIONI (palo collegato senza fili visibili): " .. violations)
+  -- Regola 4: in una rete con fonte, seguendo i fili visibili si arriva a una fonte.
+  local s = game.surfaces[1]
+  local all = s.find_entities_filtered({type = "electric-pole"})
+  local is_src, net_has_src, adj = {}, {}, {}
+  for _, pole in pairs(all) do
+    local d = pole.prototype.get_supply_area_distance()
+    local p = pole.position
+    if s.count_entities_filtered({area = {{p.x - d, p.y - d}, {p.x + d, p.y + d}},
+        type = "electric-energy-interface", limit = 1}) > 0 then
+      is_src[pole.unit_number] = true
+      net_has_src[pole.electric_network_id] = true
+    end
+    adj[pole.unit_number] = {}
+    local c = pole.get_wire_connector(defines.wire_connector_id.pole_copper, false)
+    for _, conn in pairs(c and c.connections or {}) do
+      if conn.origin ~= defines.wire_origin.script then
+        adj[pole.unit_number][#adj[pole.unit_number] + 1] = conn.target.owner.unit_number
+      end
+    end
+  end
+  local reached, queue = {}, {}
+  for u in pairs(is_src) do reached[u] = true; queue[#queue + 1] = u end
+  local h = 1
+  while h <= #queue do
+    for _, v in pairs(adj[queue[h]] or {}) do
+      if not reached[v] then reached[v] = true; queue[#queue + 1] = v end
+    end
+    h = h + 1
+  end
+  local missing = 0
+  for _, pole in pairs(all) do
+    if net_has_src[pole.electric_network_id] and not reached[pole.unit_number] then
+      missing = missing + 1
+      say(string.format("  NON ARRIVA ALLA FONTE: palo in (%.1f, %.1f)", pole.position.x, pole.position.y))
+    end
+  end
+  say("VIOLAZIONI (palo che seguendo i fili visibili non arriva alla fonte): " .. missing)
 end
 
 script.on_event(defines.events.on_player_created, function()
@@ -81,6 +127,11 @@ script.on_event(defines.events.on_player_created, function()
   case(s, "10. Catena fitta di 5 (passo 3), poi si toglie il centro (C)",
     {{100.5, 15.5}, {103.5, 15.5}, {106.5, 15.5}, {109.5, 15.5}, {112.5, 15.5}},
     function(poles) poles[3].pole.destroy({raise_destroy = true}) end)
+  case(s, "11. Ramo morto: S sulla fonte, Y isolato, X piu vicino a Y che a S",
+    {{4.5, 32.5}, {16.5, 32.5}, {11.5, 32.5}}, nil, {{2, 32}})
+  case(s, "12. Gruppo fitto senza fonte, poi fonte vicino a un palo del bordo",
+    {{43.5, 30.5}, {45.5, 31.5}, {46.5, 33.5}, {45.5, 35.5}, {43.5, 36.5}, {41.5, 35.5}, {40.5, 33.5}, {41.5, 31.5}, {43.5, 33.5}},
+    function() source(s, {48, 31}) end)
   storage.report_at = game.tick + 10
   storage.shot = game.tick + 30
 end)
@@ -93,7 +144,8 @@ script.on_event(defines.events.on_tick, function(e)
   if storage.shot and e.tick == storage.shot then
     for _, c in pairs({{x = 32, y = 22, n = "quadrato"}, {x = 63.5, y = 3.5, n = "gruppo"}, {x = 4.5, y = 0, n = "fila"},
         {x = 46.5, y = 0, n = "reti-separate"}, {x = 83.5, y = 18.5, n = "gruppo-senza-bordo"},
-        {x = 106.5, y = 15.5, n = "catena-senza-centro"}}) do
+        {x = 106.5, y = 15.5, n = "catena-senza-centro"}, {x = 10, y = 32, n = "ramo-morto"},
+        {x = 44, y = 33.5, n = "fonte-aggiunta"}}) do
       game.take_screenshot({surface = game.surfaces[1], position = {x = c.x, y = c.y - 1.5},
         resolution = {x = 700, y = 600}, zoom = 2, daytime = 0, path = "wire-rules/" .. c.n .. ".png",
         show_entity_info = false, force_render = true})
