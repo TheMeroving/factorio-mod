@@ -78,7 +78,11 @@ def cylinder(name, radius, depth, location, material, parent, bevel=0.015):
 
 def platform(out_dir):
     reset()
-    rig = camera_rig.setup(*PLATFORM_FRAME, center_shift=PLATFORM_SHIFT, body_height=0.2,
+    # Il gioco fa ruotare il braccio attorno a (0, +0,02) caselle dal centro dell'entita
+    # (misurato in gioco con marcatori su inserter in moto, 2026-12-04). La cima del disco
+    # girevole (z = 0,265) deve cadere li: con body_height = 0,57 cade a +0,01. Con 0,2
+    # cadeva a -0,12, cioe 7-8 px sopra il perno: braccio non centrato sulla base.
+    rig = camera_rig.setup(*PLATFORM_FRAME, center_shift=PLATFORM_SHIFT, body_height=0.57,
                            samples=24 if PREVIEW else 64)
     bpy.ops.object.empty_add()
     root = bpy.context.active_object

@@ -7,7 +7,7 @@
       "height": 48,
       "shift": [
         0.004687,
-        0.046875
+        0.171875
       ],
       "scale": 0.5,
       "frame_count": 4,
@@ -17,10 +17,10 @@
       "filename": "__industrial-reskin__/graphics/entity/inserter/inserter-platform-shadow.png",
       "priority": "high",
       "width": 64,
-      "height": 46,
+      "height": 45,
       "shift": [
         0.04375,
-        0.078125
+        0.210938
       ],
       "scale": 0.5,
       "draw_as_shadow": true,

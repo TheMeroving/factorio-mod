@@ -210,6 +210,12 @@ Entità a pezzi: `frames.json` ha `parts`, e `build_sheet.py` genera un sheet pe
   da bordo a bordo, spalla centrata sul bordo inferiore, gomito diviso in due mezzi dischi
   centrati sui bordi che si uniscono. La prima versione aveva i giunti 17-22 px dentro le
   tele: braccio fuori centro rispetto alla base e gomito spezzato (segnalato dall'utente).
+- **Perno del braccio e base** (2026-12-04, segnalato dall'utente: il braccio non partiva dal
+  centro della base): misurato in gioco con marcatori su inserter in moto, il perno sta a
+  (−0,01, +0,02) caselle dal centro dell'entità in tutte le direzioni. Il disco girevole
+  della base cadeva a −0,12 (7-8 px più in alto) per via di `body_height = 0,2`; ora
+  `body_height = 0,57` mette la cima del disco a +0,01. Verificato su 12 pose in moto: la
+  spalla del braccio cade sempre al centro del disco.
 - **Verifica in gioco:** 4 inserter con cassa piena sul lato di presa e cassa vuota sul lato
   di rilascio; sequenza di 60 scatti ogni 2 tick, confrontando solo l'area di ciascun
   inserter: il braccio si muove in 59 intervalli su 59 in tutte e 4 le direzioni.
