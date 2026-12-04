@@ -369,6 +369,78 @@ in `electric_common.auger`; collegamento in `data-final-fixes.lua`.
   minerale nella cassa in tutti i casi (elettriche 7, a combustibile 3 in 15 s), animazione
   diversa in 19 intervalli su 19 della sequenza, fumo sul camino.
 
+### Centrale a vapore, versione 1 (2026-12-05)
+Comandi: `tools/build_entity.sh offshore-pump`, `boiler`, `steam-engine`; modelli in
+`tools/blender/entities/offshore_pump.py`, `boiler.py`, `steam_engine.py`; collegamento in
+`data-final-fixes.lua`.
+- **Pompa d'acqua** (1×2, 4 direzioni × 32 frame): corpo arancio sulla riva con ventola di
+  raffreddamento che gira, braccio d'acciaio verso l'acqua con presa a griglia e anello a
+  strisce, flangia d'uscita. Tolti gambe, parte sott'acqua, vetro e fluido del vanilla.
+- **Caldaia** (3×2, 4 direzioni, statica): corpo cilindrico arancio con fasce scure e
+  duomo, focolare di blocchi refrattari, tubi dell'acqua ai lati, tubo del vapore, camino.
+  Il fuoco nella bocca è un layer glow (`pictures.<dir>.fire`), acceso dal gioco mentre
+  brucia; verso sud la bocca è nascosta. Fumo dal camino (`smoke.<dir>_position`).
+- **Motore a vapore** (3×5, 2 orientamenti × 32 frame): "turbina" (proposta B scelta
+  dall'utente fra carenato, turbina e compatto a volano, confrontata col vanilla alla stessa
+  scala): carcassa cilindrica arancio con anelli scuri su tre selle, tubo del vapore con
+  manometro, generatore scuro con alette e coperchio arancio con ventola gialla che gira.
+  Prima versione (cilindro, biella e volano su una piastra) scartata: "piuttosto brutto".
+  **Profondità × √2 e body_height 0:** con la camera a 45° il basamento di 5 caselle ne
+  occupava 3,5 e due motori in fila lasciavano un vuoto (visto in gioco); ora la catena
+  verticale è continua.
+- **Verifica** (scenario `tests/scenario/steam-check`: pompe nelle 4 direzioni su un lago e
+  due centrali complete, motori verticali e orizzontali, con un carico): acqua in tutti i
+  tubi, caldaie al lavoro, **4 motori a 900 kW**; animazione dei motori diversa in 19
+  intervalli su 19 in entrambi gli orientamenti; fumo dal camino. Lo scenario sceglieva la
+  casella sbagliata per la pompa a sud (sulla terra): corretto. Non ancora guardato di
+  notte il fuoco della caldaia.
+- **Tronchetti della caldaia allineati ai tubi (2026-12-04):** l'utente vedeva il
+  collegamento del vapore "in mezzo al nulla". La caldaia usa la prospettiva delle
+  macchine (profondità × 0,71, metà altezza sul centro), i tubi quella delle caselle: il
+  tronchetto del vapore finiva a metà caldaia e il collegamento era quasi una casella più
+  su. Ora i tronchetti (acqua ai lati, vapore) sono disegnati per direzione fino al bordo
+  delle caselle, alla quota e con il raggio dei nostri tubi (y modello = 0,5 − y gioco × √2).
+  Verificato in `pipe-check` con 4 caldaie (N, E, S, O) e un tubo su ogni collegamento.
+  Il tubo del vapore in quota andava in diagonale dal duomo e sembrava una barra storta
+  (utente: "barra inclinata"): ora duomo al centro, tratti dritti con gomiti scuri e
+  discesa verticale sul collegamento (dritto a nord e a sud, a L a est e a ovest).
+- **Nota:** Steam a volte chiede conferma per avviare il gioco con `--load-scenario`; senza
+  conferma il gioco non parte (il lancio resta in coda).
+
+### Tubi (2026-12-04)
+Comandi: `tools/build_entity.sh pipe`, `pipe-to-ground`, `pipe-covers`; pezzi comuni in
+`tools/blender/pipe_common.py`; collegamento in `data-final-fixes.lua`.
+- **Stile:** acciaio verniciato chiaro con flange scure imbullonate su ogni bordo collegato
+  (due caselle vicine formano una flangia unica), giunti a T e a croce come tamburo scuro,
+  curve piegate con saldatura, terminali e tubo isolato con tappo cieco a strisce.
+  Profondità × √2 come nastri e motore: i pezzi combaciano sul bordo delle caselle.
+- **Tubo:** tele fisse 128×128, una riga del foglio per ognuna delle 18 varianti di
+  `pipe.pictures`. **Finestra:** cassetta scura con oblò; come nel vanilla l'oblò è un buco
+  trasparente (holdout nel render) e il gioco ci disegna sotto il fondo nero (righe
+  `*_window_background`) e il fluido (`*_window_bounding_box` calcolati dallo script). Con
+  l'oblò opaco l'acqua non si vedeva (provato in gioco).
+- **Tubo sotterraneo:** 4 direzioni, pozzetto scuro con coperchio d'acciaio e fascia a
+  strisce sul lato interrato.
+- **Coperture dei collegamenti liberi** (`fluid_box.pipe_covers`): tronchetto con flangia e
+  tappo cieco a strisce, disegnato nella casella accanto alla macchina. Sostituite in tutti
+  i fluid box che usano quelle del gioco base (31: caldaia, pompe, motori, serbatoi, ecc.);
+  quelle di altri mod restano.
+- **Verifica** (scenario `tests/scenario/pipe-check`: tutte le giunzioni, tubi sotterranei
+  nelle 4 direzioni, serbatoi e caldaia senza tubi, acqua da una pompa): pezzi allineati,
+  acqua visibile nelle finestre (26 tubi pieni), finestre nere nei tubi vuoti, coperture al
+  posto giusto su serbatoio, caldaia e pompa. Vetrina: linea d'acqua dal laghetto con
+  tubi sotterranei.
+- **Asse dei tubi sul centro della casella (2026-12-04):** l'utente vedeva tubo e anteprima di
+  piazzamento "sopra/staccati". L'asse del modello sta a quota 0,32 e la camera lo alzava
+  di 0,23 caselle; ora gli sprite di tubo, tubo sotterraneo e coperture hanno
+  `shift = (0, 0,2263)` (`SCREEN_LIFT` in `pipe_common.py`), come i tubi del gioco base. I
+  tronchetti di caldaia, pompa e motore sono disegnati per direzione con
+  `pipe_common.stub()`, che calcola il punto del modello che cade sull'asse dei tubi
+  (tiene conto di body_height e profondità allungata). Verificato con `pipe-check` (4
+  caldaie) e `steam-check` (pompe nelle 4 direzioni, 4 motori a 900 kW).
+- **Ancora vanilla:** i tubetti `pipe_picture` disegnati da alcune macchine (es. serbatoio,
+  assembler 2/3) e i resti del tubo distrutto.
+
 ### Icone (2026-12-01)
 `tools/blender/icon.py` rende l'entità a 256 px con la stessa vista del gioco, inquadrata
 sui vertici del modello e con le parti emissive accese (compresa la fiamma); `build_sheet.py`

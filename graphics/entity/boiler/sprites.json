@@ -1,0 +1,185 @@
+{
+  "north": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/boiler/boiler-north.png",
+      "priority": "high",
+      "width": 196,
+      "height": 164,
+      "shift": [
+        0.0,
+        -0.25625
+      ],
+      "scale": 0.5,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "shadow": {
+      "filename": "__industrial-reskin__/graphics/entity/boiler/boiler-north-shadow.png",
+      "priority": "high",
+      "width": 269,
+      "height": 127,
+      "shift": [
+        0.632812,
+        0.204687
+      ],
+      "scale": 0.5,
+      "draw_as_shadow": true,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "glow": {
+      "filename": "__industrial-reskin__/graphics/entity/boiler/boiler-north-glow.png",
+      "priority": "high",
+      "width": 34,
+      "height": 15,
+      "shift": [
+        0.0,
+        0.704687
+      ],
+      "scale": 0.5,
+      "draw_as_glow": true,
+      "blend_mode": "additive",
+      "frame_count": 1,
+      "line_length": 1
+    }
+  },
+  "east": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/boiler/boiler-east.png",
+      "priority": "high",
+      "width": 128,
+      "height": 230,
+      "shift": [
+        0.03125,
+        -0.06875
+      ],
+      "scale": 0.5,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "shadow": {
+      "filename": "__industrial-reskin__/graphics/entity/boiler/boiler-east-shadow.png",
+      "priority": "high",
+      "width": 250,
+      "height": 204,
+      "shift": [
+        1.046875,
+        0.30625
+      ],
+      "scale": 0.5,
+      "draw_as_shadow": true,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "glow": {
+      "filename": "__industrial-reskin__/graphics/entity/boiler/boiler-east-glow.png",
+      "priority": "high",
+      "width": 5,
+      "height": 34,
+      "shift": [
+        -0.835938,
+        0.11875
+      ],
+      "scale": 0.5,
+      "draw_as_glow": true,
+      "blend_mode": "additive",
+      "frame_count": 1,
+      "line_length": 1
+    }
+  },
+  "south": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/boiler/boiler-south.png",
+      "priority": "high",
+      "width": 196,
+      "height": 131,
+      "shift": [
+        0.0,
+        0.204687
+      ],
+      "scale": 0.5,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "shadow": {
+      "filename": "__industrial-reskin__/graphics/entity/boiler/boiler-south-shadow.png",
+      "priority": "high",
+      "width": 286,
+      "height": 124,
+      "shift": [
+        0.765625,
+        0.55625
+      ],
+      "scale": 0.5,
+      "draw_as_shadow": true,
+      "frame_count": 1,
+      "line_length": 1
+    }
+  },
+  "west": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/boiler/boiler-west.png",
+      "priority": "high",
+      "width": 128,
+      "height": 221,
+      "shift": [
+        -0.03125,
+        0.001562
+      ],
+      "scale": 0.5,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "shadow": {
+      "filename": "__industrial-reskin__/graphics/entity/boiler/boiler-west-shadow.png",
+      "priority": "high",
+      "width": 188,
+      "height": 204,
+      "shift": [
+        0.5,
+        0.30625
+      ],
+      "scale": 0.5,
+      "draw_as_shadow": true,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "glow": {
+      "filename": "__industrial-reskin__/graphics/entity/boiler/boiler-west-glow.png",
+      "priority": "high",
+      "width": 5,
+      "height": 35,
+      "shift": [
+        0.835938,
+        0.126562
+      ],
+      "scale": 0.5,
+      "draw_as_glow": true,
+      "blend_mode": "additive",
+      "frame_count": 1,
+      "line_length": 1
+    }
+  },
+  "smoke": {
+    "north": [
+      -1.0,
+      -1.4142
+    ],
+    "east": [
+      0.55,
+      -1.7324
+    ],
+    "south": [
+      1.0,
+      -0.6364
+    ],
+    "west": [
+      -0.55,
+      -0.3182
+    ]
+  },
+  "icon": {
+    "filename": "__industrial-reskin__/graphics/icons/boiler.png",
+    "size": 64
+  }
+}

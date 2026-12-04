@@ -36,12 +36,12 @@ local function pole(surface, pos)
 end
 
 local function build(surface)
-  local area = {{-10, -8}, {30, 32}}
+  local area = {{-10, -8}, {33, 32}}
   for _, e in pairs(surface.find_entities_filtered({area = area})) do
     if e.type ~= "character" then e.destroy() end
   end
   local tiles = {}
-  for x = -10, 30 do for y = -8, 32 do
+  for x = -10, 33 do for y = -8, 32 do
     tiles[#tiles + 1] = {name = (x + y) % 2 == 0 and "refined-concrete" or "concrete", position = {x, y}}
   end end
   surface.set_tiles(tiles)
@@ -119,6 +119,31 @@ local function build(surface)
     b.insert({name = "coal", count = 50})
     sink(surface, {17.5, 20.5})
   end)
+
+  -- Laghetto per provare la centrale a vapore (pompa, caldaia, motori), a est dei giacimenti.
+  try("lago", function()
+    local water = {}
+    for x = 26, 29 do for y = 1, 12 do water[#water + 1] = {name = "water", position = {x, y}} end end
+    surface.set_tiles(water)
+  end)
+
+  -- Linea d'acqua: pompa sulla riva sud del laghetto, tubi con le finestre (acqua visibile),
+  -- una coppia di tubi sotterranei e un tratto finale con il terminale.
+  try("tubi", function()
+    surface.create_entity({name = "offshore-pump", position = {27.5, 13.5}, direction = defines.direction.north,
+                           force = "player"})
+    for y = 14, 17 do surface.create_entity({name = "pipe", position = {27.5, y + 0.5}, force = "player"}) end
+    surface.create_entity({name = "pipe-to-ground", position = {27.5, 18.5}, direction = defines.direction.north,
+                           force = "player"})
+    surface.create_entity({name = "pipe-to-ground", position = {27.5, 23.5}, direction = defines.direction.south,
+                           force = "player"})
+    for y = 24, 27 do surface.create_entity({name = "pipe", position = {27.5, y + 0.5}, force = "player"}) end
+    -- caldaia rivolta a nord: l'acqua entra dal lato ovest (fila in basso, accanto al
+    -- tubo in 27.5, 27.5), il vapore uscirebbe a nord; carbone per vederla accesa
+    local boiler = surface.create_entity({name = "boiler", position = {29.5, 27}, direction = defines.direction.north,
+                                          force = "player"})
+    boiler.insert({name = "coal", count = 50})
+  end)
 end
 
 script.on_event(defines.events.on_player_created, function(e)
@@ -137,7 +162,8 @@ script.on_event(defines.events.on_player_created, function(e)
       {"big-electric-pole", 50}, {"substation", 20}, {"assembling-machine-1", 20},
       {"stone-furnace", 20}, {"inserter", 50}, {"transport-belt", 200}, {"underground-belt", 50}, {"splitter", 50},
       {"wooden-chest", 20}, {"iron-chest", 20}, {"steel-chest", 20}, {"warehouse", 10},
-      {"burner-mining-drill", 20}, {"electric-mining-drill", 20}, {"coal", 100}}) do
+      {"burner-mining-drill", 20}, {"electric-mining-drill", 20}, {"coal", 100},
+      {"offshore-pump", 10}, {"boiler", 10}, {"steam-engine", 20}, {"pipe", 100}, {"pipe-to-ground", 20}}) do
     try("inventario " .. it[1], function() p.insert({name = it[1], count = it[2]}) end)
   end
   try("barra rapida", function()
@@ -162,7 +188,7 @@ script.on_event(defines.events.on_tick, function(e)
   for k, v in pairs(defines.entity_status) do names[v] = k end
   local counts = {}
   for _, ent in pairs(game.surfaces[1].find_entities_filtered({
-      name = {"stone-furnace", "assembling-machine-1", "inserter"}})) do
+      name = {"stone-furnace", "assembling-machine-1", "inserter", "boiler"}})) do
     local key = ent.name .. " " .. (names[ent.status] or "?")
     counts[key] = (counts[key] or 0) + 1
   end
@@ -176,6 +202,9 @@ script.on_event(defines.events.on_tick, function(e)
       resolution = {x = 900, y = 600}, zoom = 3, path = "showcase-zoom-" .. i .. ".png",
       show_entity_info = false, force_render = true})
   end
+  game.take_screenshot({surface = game.surfaces[1], position = {x = 28.5, y = 22},
+    resolution = {x = 640, y = 1000}, zoom = 2, path = "showcase-acqua.png",
+    show_entity_info = false, force_render = true})
   game.take_screenshot({surface = game.surfaces[1], position = {x = 7, y = 13},
     resolution = {x = 1400, y = 1100}, zoom = 1, path = "showcase-check.png",
     show_entity_info = false, force_render = true})

@@ -320,6 +320,122 @@ do
   log(log_prefix .. "grafica nuova: burner-mining-drill")
 end
 
+do
+  -- Pompa d'acqua: una sola animazione per direzione (ventola che gira) con l'ombra;
+  -- tolti gambe, parte sott'acqua, vetro e fluido del vanilla.
+  local s = sprites("offshore-pump")
+  local pump = data.raw["offshore-pump"]["offshore-pump"]
+  local anim = {}
+  for _, dir in pairs({"north", "east", "south", "west"}) do
+    anim[dir] = {layers = {s[dir].color, s[dir].shadow}}
+  end
+  pump.graphics_set = {animation = anim}
+  log(log_prefix .. "grafica nuova: offshore-pump")
+end
+
+do
+  -- Caldaia: struttura statica (colore e ombra) e fuoco nella bocca del focolare come
+  -- layer glow che il gioco accende mentre brucia; fumo spostato sul camino. Verso sud
+  -- la bocca e girata dall'altra parte: niente fuoco visibile.
+  local s = sprites("boiler")
+  local boiler = data.raw["boiler"]["boiler"]
+  for _, dir in pairs({"north", "east", "south", "west"}) do
+    boiler.pictures[dir] = {
+      structure = {layers = {s[dir].color, s[dir].shadow}},
+      fire = s[dir].glow,
+    }
+  end
+  for _, smoke in pairs(boiler.energy_source.smoke or {}) do
+    for _, dir in pairs({"north", "east", "south", "west"}) do
+      smoke[dir .. "_position"] = s.smoke[dir]
+    end
+  end
+  log(log_prefix .. "grafica nuova: boiler")
+end
+
+do
+  -- Motore a vapore: due orientamenti come il vanilla (nord verticale, est orizzontale),
+  -- 32 frame (albero, biella, testa a croce e volano) con l'ombra statica ripetuta.
+  local s = sprites("steam-engine")
+  local engine = data.raw["generator"]["steam-engine"]
+  for _, dir in pairs({"north", "east"}) do
+    engine.pictures[dir] = {animation = {layers = {s[dir].color, s[dir].shadow}}}
+  end
+  log(log_prefix .. "grafica nuova: steam-engine")
+end
+
+do
+  -- Tubi: una riga del foglio per variante di giunzione (nomi delle righe in grid_rows,
+  -- uguali alle chiavi di pipe.pictures). Visualizzazioni, flusso e fondo del fluido
+  -- restano del gioco; l'oblo della finestra e nostro e il fluido si disegna li sopra.
+  -- shift: l'asse del tubo cade sul centro della casella, come nel gioco base (vedi
+  -- SCREEN_LIFT in tools/blender/pipe_common.py)
+  local function grid_sprite(s, i)
+    return {layers = {
+      {filename = s.color.filename, priority = "extra-high", width = s.color.size, height = s.color.size,
+       y = i * s.color.size, scale = s.color.scale, shift = s.shift},
+      {filename = s.shadow.filename, priority = "extra-high", width = s.shadow.size, height = s.shadow.size,
+       y = i * s.shadow.size, scale = s.shadow.scale, shift = s.shift, draw_as_shadow = true},
+    }}
+  end
+  local s = sprites("pipe")
+  local pipe = data.raw["pipe"]["pipe"]
+  for i, key in pairs(s.grid_rows) do
+    if key:find("_background", 1, true) then
+      -- fondo dell'oblo (sotto il fluido): solo colore
+      pipe.pictures[key] = grid_sprite(s, i - 1).layers[1]
+    else
+      pipe.pictures[key] = grid_sprite(s, i - 1)
+    end
+  end
+  pipe.horizontal_window_bounding_box = s.window
+  pipe.vertical_window_bounding_box = s.window
+  log(log_prefix .. "grafica nuova: pipe")
+
+  local g = sprites("pipe-to-ground")
+  local ptg = data.raw["pipe-to-ground"]["pipe-to-ground"]
+  for i, key in pairs(g.grid_rows) do ptg.pictures[key] = grid_sprite(g, i - 1) end
+  log(log_prefix .. "grafica nuova: pipe-to-ground")
+
+  -- Coperture dei collegamenti liberi: sostituite in ogni fluid box che usa quelle del
+  -- gioco base (caldaia, pompe, motori, assemblatori, serbatoi, ...). Quelle di altri mod
+  -- restano.
+  local c = sprites("pipe-covers")
+  local covers = {}
+  for i, key in pairs(c.grid_rows) do covers[key] = grid_sprite(c, i - 1) end
+  local function is_vanilla(pc)
+    local ok = false
+    local function scan(t)
+      if type(t) ~= "table" then return end
+      if type(t.filename) == "string" and t.filename:find("__base__/graphics/entity/pipe-covers/", 1, true) then
+        ok = true
+      end
+      for _, v in pairs(t) do scan(v) end
+    end
+    scan(pc)
+    return ok
+  end
+  local replaced = 0
+  local function walk(t, seen)
+    if type(t) ~= "table" or seen[t] then return end
+    seen[t] = true
+    for k, v in pairs(t) do
+      if k == "pipe_covers" and type(v) == "table" and is_vanilla(v) then
+        t[k] = covers
+        replaced = replaced + 1
+      else
+        walk(v, seen)
+      end
+    end
+  end
+  for _, type_name in pairs({"assembling-machine", "furnace", "boiler", "generator", "fluid-turret",
+      "infinity-pipe", "mining-drill", "offshore-pump", "pipe", "pipe-to-ground", "pump", "storage-tank",
+      "valve", "fluid-wagon", "fusion-generator", "fusion-reactor", "reactor", "heat-exchanger"}) do
+    for _, proto in pairs(data.raw[type_name] or {}) do walk(proto, {}) end
+  end
+  log(log_prefix .. "coperture dei tubi sostituite: " .. replaced)
+end
+
 -- Casse: moduli di stoccaggio 1x1 (decisione del 2026-12-04, "via di mezzo"): stessa
 -- capacita del vanilla (16/32/48), grafica nuova. Scala di tono chiaro/medio/scuro.
 -- La cassa infinita (solo editor e scenari di prova, es. la vetrina) ha un modulo azzurro.
@@ -358,6 +474,11 @@ for _, entry in pairs({
   {"warehouse", "container"},
   {"electric-mining-drill", "mining-drill"},
   {"burner-mining-drill", "mining-drill"},
+  {"offshore-pump", "offshore-pump"},
+  {"boiler", "boiler"},
+  {"steam-engine", "generator"},
+  {"pipe", "pipe"},
+  {"pipe-to-ground", "pipe-to-ground"},
 }) do
   local name, entity_type = entry[1], entry[2]
   local icon = sprites(name).icon

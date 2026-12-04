@@ -1,0 +1,55 @@
+-- Generato da tools/sheets/build_sheet.py per steam-engine: non modificare a mano.
+return {
+  north = {
+    color = {
+      filename = "__industrial-reskin__/graphics/entity/steam-engine/steam-engine-north.png",
+      priority = "high",
+      width = 184,
+      height = 402,
+      shift = {0.00625, -0.40625},
+      scale = 0.5,
+      frame_count = 32,
+      line_length = 8,
+    },
+    shadow = {
+      filename = "__industrial-reskin__/graphics/entity/steam-engine/steam-engine-north-shadow.png",
+      priority = "high",
+      width = 268,
+      height = 344,
+      shift = {0.69375, 0.25},
+      scale = 0.5,
+      draw_as_shadow = true,
+      frame_count = 1,
+      line_length = 1,
+      repeat_count = 32,
+    },
+  },
+  east = {
+    color = {
+      filename = "__industrial-reskin__/graphics/entity/steam-engine/steam-engine-east.png",
+      priority = "high",
+      width = 325,
+      height = 214,
+      shift = {-0.001562, -0.25},
+      scale = 0.5,
+      frame_count = 32,
+      line_length = 8,
+    },
+    shadow = {
+      filename = "__industrial-reskin__/graphics/entity/steam-engine/steam-engine-east-shadow.png",
+      priority = "high",
+      width = 421,
+      height = 184,
+      shift = {0.810938, 0.015625},
+      scale = 0.5,
+      draw_as_shadow = true,
+      frame_count = 1,
+      line_length = 1,
+      repeat_count = 32,
+    },
+  },
+  icon = {
+    filename = "__industrial-reskin__/graphics/icons/steam-engine.png",
+    size = 64,
+  },
+}
