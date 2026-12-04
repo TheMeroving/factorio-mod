@@ -109,7 +109,7 @@ script.on_event(defines.events.on_player_created, function(e)
   for _, it in pairs({{"small-electric-pole", 50}, {"medium-electric-pole", 50},
       {"big-electric-pole", 50}, {"substation", 20}, {"assembling-machine-1", 20},
       {"stone-furnace", 20}, {"inserter", 50}, {"transport-belt", 200}, {"underground-belt", 50}, {"splitter", 50},
-      {"wooden-chest", 20}, {"iron-chest", 20}, {"steel-chest", 20}}) do
+      {"wooden-chest", 20}, {"iron-chest", 20}, {"steel-chest", 20}, {"warehouse", 10}}) do
     try("inventario " .. it[1], function() p.insert({name = it[1], count = it[2]}) end)
   end
   try("barra rapida", function()

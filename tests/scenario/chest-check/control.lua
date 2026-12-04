@@ -1,4 +1,4 @@
--- Prova dei moduli di stoccaggio (casse): le tre varianti affiancate, un blocco 3x3 misto
+-- Prova dei moduli di stoccaggio (casse) e del magazzino 3x3: le tre varianti affiancate, un blocco 3x3 misto
 -- per vedere come si accostano, e una linea nastro -> inserter -> cassa -> inserter -> cassa
 -- per ogni variante (la capacita resta vanilla). Report e screenshot in
 -- script-output/chest-check/.
@@ -33,6 +33,19 @@ local function build(s)
     local b = s.create_entity({name = n, position = {4.5, y}, force = "player"})
     storage.lines[#storage.lines + 1] = {name = n, belt = belt, a = a, b = b}
   end
+  -- magazzino 3x3: nastro -> inserter -> magazzino -> inserter -> cassa d'acciaio
+  do
+    local y = 4.5
+    local belt = s.create_entity({name = "transport-belt", position = {11.5, y}, direction = D.north, force = "player"})
+    s.create_entity({name = "inserter", position = {12.5, y}, direction = D.west, force = "player"})
+    local a = s.create_entity({name = "warehouse", position = {14.5, y}, force = "player"})
+    s.create_entity({name = "inserter", position = {16.5, y}, direction = D.west, force = "player"})
+    local b = s.create_entity({name = "steel-chest", position = {17.5, y}, force = "player"})
+    storage.lines[#storage.lines + 1] = {name = "warehouse", belt = belt, a = a, b = b}
+    storage.warehouse = a
+    s.create_entity({name = "medium-electric-pole", position = {10.5, 3.5}, force = "player"})
+    s.create_entity({name = "medium-electric-pole", position = {16.5, 2.5}, force = "player"})
+  end
   -- palo per alimentare gli inserter
   s.create_entity({name = "medium-electric-pole", position = {-1.5, 3.5}, force = "player"})
   s.create_entity({name = "medium-electric-pole", position = {2.5, 3.5}, force = "player"})
@@ -54,7 +67,7 @@ script.on_event(defines.events.on_tick, function(e)
   if t == 600 then
     local out = {}
     for _, l in pairs(storage.lines) do
-      local inv = l.b.get_inventory(defines.inventory.chest)
+      local inv = l.a.get_inventory(defines.inventory.chest)
       out[#out + 1] = string.format("%-13s slot=%d  prima=%d  seconda=%d", l.name, #inv,
         l.a.get_item_count("iron-plate"), l.b.get_item_count("iron-plate"))
     end
@@ -64,6 +77,8 @@ script.on_event(defines.events.on_tick, function(e)
       {"singole-z4", {2.5, -3.5}, 4, {900, 400}},
       {"blocco-z4", {9.5, -2.5}, 4, {700, 700}},
       {"linee-z4", {2.5, 4.5}, 4, {900, 800}},
+      {"magazzino-z4", {14.5, 4.5}, 4, {900, 700}},
+      {"magazzino-z2", {13, 3}, 2, {900, 600}},
     }
     for _, sh in pairs(shots) do
       game.take_screenshot({surface = game.surfaces[1], position = sh[2], resolution = {x = sh[4][1], y = sh[4][2]},

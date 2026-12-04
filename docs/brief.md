@@ -334,6 +334,19 @@ colore e ombra, icone nella sezione 5).
   Aggiunta su segnalazione dell'utente (nella vetrina vedeva ancora le casse vanilla viola);
   verificata nella vetrina.
 
+### Magazzino, versione 1 (2026-12-05)
+Entità nuova del mod (`data.lua`): contenitore `warehouse` 3×3 da **400 slot**, copia della
+cassa d'acciaio (suoni, resistenze) con 1000 di salute; ricetta 40 acciaio + 20 mattoni +
+10 ingranaggi (5 s), sbloccata da **Lavorazione dell'acciaio**; nomi in `locale/en` e
+`locale/it` ("Magazzino"). Per ora **senza rete dei circuiti** (il connettore vanilla è per
+1×1; da aggiungere se serve).
+Comando: `tools/build_entity.sh warehouse`; modello in `tools/blender/entities/warehouse.py`:
+basamento di cemento, capannone scuro con montanti d'acciaio, tetto chiaro nervato con due
+sfiati, portone a serranda con cornice a strisce, pannello azzurro.
+- **Verifica** (scenario `tests/scenario/chest-check`, linea nastro → inserter → magazzino →
+  inserter → cassa d'acciaio): 400 slot, le piastre arrivano alla cassa (8 su 8); il
+  capannone sta nelle sue 3×3 caselle, ombra verso destra come il resto.
+
 ### Icone (2026-12-01)
 `tools/blender/icon.py` rende l'entità a 256 px con la stessa vista del gioco, inquadrata
 sui vertici del modello e con le parti emissive accese (compresa la fiamma); `build_sheet.py`
