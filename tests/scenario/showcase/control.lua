@@ -92,6 +92,33 @@ local function build(surface)
     sink(surface, {14.5, r + 0.5})
     for _, x in pairs({1.5, 7.5, 13.5}) do pole(surface, {x, r + 1.5}) end
   end)
+
+  -- Giacimenti per provare le trivelle (a est della fabbrica): ferro, rame, carbone su
+  -- terra battuta. Una trivella elettrica e una a combustibile gia al lavoro, con una cassa
+  -- infinita che svuota l'uscita; il resto dei campi e libero.
+  try("giacimenti", function()
+    local fields = {{"iron-ore", 16, 1, 23, 8}, {"copper-ore", 16, 10, 23, 17}, {"coal", 16, 20, 23, 27}}
+    local ground = {}
+    for _, f in pairs(fields) do
+      for x = f[2] - 1, f[4] + 1 do for y = f[3] - 1, f[5] + 1 do
+        ground[#ground + 1] = {name = "dirt-4", position = {x, y}}
+      end end
+    end
+    surface.set_tiles(ground)
+    for _, f in pairs(fields) do
+      for x = f[2], f[4] do for y = f[3], f[5] do
+        surface.create_entity({name = f[1], position = {x + 0.5, y + 0.5}, amount = 100000})
+      end end
+    end
+    surface.create_entity({name = "medium-electric-pole", position = {15.5, 3.5}, force = "player", raise_built = true})
+    surface.create_entity({name = "electric-mining-drill", position = {18.5, 3.5}, force = "player",
+                           direction = defines.direction.north})
+    sink(surface, {18.5, 1.5})
+    local b = surface.create_entity({name = "burner-mining-drill", position = {18, 22}, force = "player",
+                                     direction = defines.direction.north})
+    b.insert({name = "coal", count = 50})
+    sink(surface, {17.5, 20.5})
+  end)
 end
 
 script.on_event(defines.events.on_player_created, function(e)
@@ -109,7 +136,8 @@ script.on_event(defines.events.on_player_created, function(e)
   for _, it in pairs({{"small-electric-pole", 50}, {"medium-electric-pole", 50},
       {"big-electric-pole", 50}, {"substation", 20}, {"assembling-machine-1", 20},
       {"stone-furnace", 20}, {"inserter", 50}, {"transport-belt", 200}, {"underground-belt", 50}, {"splitter", 50},
-      {"wooden-chest", 20}, {"iron-chest", 20}, {"steel-chest", 20}, {"warehouse", 10}}) do
+      {"wooden-chest", 20}, {"iron-chest", 20}, {"steel-chest", 20}, {"warehouse", 10},
+      {"burner-mining-drill", 20}, {"electric-mining-drill", 20}, {"coal", 100}}) do
     try("inventario " .. it[1], function() p.insert({name = it[1], count = it[2]}) end)
   end
   try("barra rapida", function()

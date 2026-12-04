@@ -347,6 +347,28 @@ sfiati, portone a serranda con cornice a strisce, pannello azzurro.
   inserter → cassa d'acciaio): 400 slot, le piastre arrivano alla cassa (8 su 8); il
   capannone sta nelle sue 3×3 caselle, ombra verso destra come il resto.
 
+### Trivelle, versione 1 (2026-12-05)
+Comandi: `tools/build_entity.sh electric-mining-drill` e `burner-mining-drill` (4 direzioni ×
+32 frame; la trivella a combustibile anche specchiata); modelli in
+`tools/blender/entities/electric_mining_drill.py` e `burner_mining_drill.py`, coclea comune
+in `electric_common.auger`; collegamento in `data-final-fixes.lua`.
+- **Modello:** torre di perforazione a quattro gambe arancio con controventi scuri e testa in
+  cima, asta che scende fino a una coclea d'acciaio che gira in un pozzo bordato a strisce
+  (giro completo su 32 frame); scivolo d'uscita con bocca a strisce sul lato di
+  `vector_to_place_result`. Elettrica 3×3: carter basso del motore dietro con pannello
+  azzurro. A combustibile 2×2: focolare di blocchi refrattari con fessura arancio e camino;
+  il fumo esce dal camino (`smoke.<dir>_position` dal modello).
+- **Prima versione scartata** (utente): corona piatta a 4 bracci, "sembra un'elica"; voleva
+  una torre.
+- **Grafica vanilla sostituita per intero:** `graphics_set` (e `wet_mining_graphics_set`,
+  `graphics_set_flipped`) con la sola animazione, senza testa mobile, polvere e luci di
+  stato del vanilla; tolta la toppa a terra (`integration_patch`). Da valutare: luce di
+  stato e bagliore del focolare (`working_visualisations`).
+- **Verifica** (scenario `tests/scenario/drill-check`, una trivella per direzione su un
+  giacimento di ferro con una cassa sull'uscita, piu una a combustibile specchiata):
+  minerale nella cassa in tutti i casi (elettriche 7, a combustibile 3 in 15 s), animazione
+  diversa in 19 intervalli su 19 della sequenza, fumo sul camino.
+
 ### Icone (2026-12-01)
 `tools/blender/icon.py` rende l'entità a 256 px con la stessa vista del gioco, inquadrata
 sui vertici del modello e con le parti emissive accese (compresa la fiamma); `build_sheet.py`

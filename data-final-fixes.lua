@@ -282,6 +282,44 @@ do
   log(log_prefix .. "grafica nuova: splitter")
 end
 
+do
+  -- Trivella elettrica: un'animazione per direzione (corona che gira, 32 frame) con
+  -- l'ombra statica ripetuta. Il grafico vanilla e fatto di molte visualizzazioni (testa
+  -- che sale e scende, uscita, polvere): si sostituisce tutto il set, anche quello "wet"
+  -- (con fluido in ingresso), e si toglie la toppa a terra (integration_patch).
+  local s = sprites("electric-mining-drill")
+  local drill = data.raw["mining-drill"]["electric-mining-drill"]
+  local anim = {}
+  for _, dir in pairs({"north", "east", "south", "west"}) do
+    anim[dir] = {layers = {s[dir].color, s[dir].shadow}}
+  end
+  drill.graphics_set = {animation = anim, animation_progress = 1}
+  drill.wet_mining_graphics_set = {animation = anim, animation_progress = 1}
+  drill.integration_patch = nil
+  log(log_prefix .. "grafica nuova: electric-mining-drill")
+end
+
+do
+  -- Trivella a combustibile: come l'elettrica, piu il set specchiato (il gioco puo
+  -- specchiarla) e il fumo spostato sul camino (punti dal modello, una per direzione).
+  local s = sprites("burner-mining-drill")
+  local drill = data.raw["mining-drill"]["burner-mining-drill"]
+  local anim, flipped = {}, {}
+  for _, dir in pairs({"north", "east", "south", "west"}) do
+    anim[dir] = {layers = {s[dir].color, s[dir].shadow}}
+    flipped[dir] = {layers = {s[dir .. "_flipped"].color, s[dir .. "_flipped"].shadow}}
+  end
+  drill.graphics_set = {animation = anim, animation_progress = 1}
+  drill.graphics_set_flipped = {animation = flipped, animation_progress = 1}
+  for _, smoke in pairs(drill.energy_source.smoke or {}) do
+    smoke.position = nil
+    for _, dir in pairs({"north", "east", "south", "west"}) do
+      smoke[dir .. "_position"] = s.smoke[dir]
+    end
+  end
+  log(log_prefix .. "grafica nuova: burner-mining-drill")
+end
+
 -- Casse: moduli di stoccaggio 1x1 (decisione del 2026-12-04, "via di mezzo"): stessa
 -- capacita del vanilla (16/32/48), grafica nuova. Scala di tono chiaro/medio/scuro.
 -- La cassa infinita (solo editor e scenari di prova, es. la vetrina) ha un modulo azzurro.
@@ -318,6 +356,8 @@ for _, entry in pairs({
   {"steel-chest", "container"},
   {"infinity-chest", "infinity-container"},
   {"warehouse", "container"},
+  {"electric-mining-drill", "mining-drill"},
+  {"burner-mining-drill", "mining-drill"},
 }) do
   local name, entity_type = entry[1], entry[2]
   local icon = sprites(name).icon

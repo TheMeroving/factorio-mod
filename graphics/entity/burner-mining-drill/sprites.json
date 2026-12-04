@@ -1,0 +1,280 @@
+{
+  "north": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/burner-mining-drill/burner-mining-drill-north.png",
+      "priority": "high",
+      "width": 124,
+      "height": 132,
+      "shift": [
+        -0.00625,
+        -0.128125
+      ],
+      "scale": 0.5,
+      "frame_count": 32,
+      "line_length": 8
+    },
+    "shadow": {
+      "filename": "__industrial-reskin__/graphics/entity/burner-mining-drill/burner-mining-drill-north-shadow.png",
+      "priority": "high",
+      "width": 201,
+      "height": 102,
+      "shift": [
+        0.626562,
+        0.325
+      ],
+      "scale": 0.5,
+      "draw_as_shadow": true,
+      "frame_count": 1,
+      "line_length": 1,
+      "repeat_count": 32
+    }
+  },
+  "east": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/burner-mining-drill/burner-mining-drill-east.png",
+      "priority": "high",
+      "width": 129,
+      "height": 121,
+      "shift": [
+        0.032812,
+        -0.042187
+      ],
+      "scale": 0.5,
+      "frame_count": 32,
+      "line_length": 8
+    },
+    "shadow": {
+      "filename": "__industrial-reskin__/graphics/entity/burner-mining-drill/burner-mining-drill-east-shadow.png",
+      "priority": "high",
+      "width": 201,
+      "height": 102,
+      "shift": [
+        0.626562,
+        0.325
+      ],
+      "scale": 0.5,
+      "draw_as_shadow": true,
+      "frame_count": 1,
+      "line_length": 1,
+      "repeat_count": 32
+    }
+  },
+  "south": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/burner-mining-drill/burner-mining-drill-south.png",
+      "priority": "high",
+      "width": 124,
+      "height": 134,
+      "shift": [
+        -0.00625,
+        -0.14375
+      ],
+      "scale": 0.5,
+      "frame_count": 32,
+      "line_length": 8
+    },
+    "shadow": {
+      "filename": "__industrial-reskin__/graphics/entity/burner-mining-drill/burner-mining-drill-south-shadow.png",
+      "priority": "high",
+      "width": 191,
+      "height": 97,
+      "shift": [
+        0.548437,
+        0.285938
+      ],
+      "scale": 0.5,
+      "draw_as_shadow": true,
+      "frame_count": 1,
+      "line_length": 1,
+      "repeat_count": 32
+    }
+  },
+  "west": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/burner-mining-drill/burner-mining-drill-west.png",
+      "priority": "high",
+      "width": 128,
+      "height": 135,
+      "shift": [
+        -0.0375,
+        -0.151562
+      ],
+      "scale": 0.5,
+      "frame_count": 32,
+      "line_length": 8
+    },
+    "shadow": {
+      "filename": "__industrial-reskin__/graphics/entity/burner-mining-drill/burner-mining-drill-west-shadow.png",
+      "priority": "high",
+      "width": 201,
+      "height": 90,
+      "shift": [
+        0.626562,
+        0.23125
+      ],
+      "scale": 0.5,
+      "draw_as_shadow": true,
+      "frame_count": 1,
+      "line_length": 1,
+      "repeat_count": 32
+    }
+  },
+  "north_flipped": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/burner-mining-drill/burner-mining-drill-north_flipped.png",
+      "priority": "high",
+      "width": 124,
+      "height": 132,
+      "shift": [
+        -0.00625,
+        -0.128125
+      ],
+      "scale": 0.5,
+      "frame_count": 32,
+      "line_length": 8
+    },
+    "shadow": {
+      "filename": "__industrial-reskin__/graphics/entity/burner-mining-drill/burner-mining-drill-north_flipped-shadow.png",
+      "priority": "high",
+      "width": 191,
+      "height": 102,
+      "shift": [
+        0.548437,
+        0.325
+      ],
+      "scale": 0.5,
+      "draw_as_shadow": true,
+      "frame_count": 1,
+      "line_length": 1,
+      "repeat_count": 32
+    }
+  },
+  "east_flipped": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/burner-mining-drill/burner-mining-drill-east_flipped.png",
+      "priority": "high",
+      "width": 129,
+      "height": 134,
+      "shift": [
+        0.032812,
+        -0.14375
+      ],
+      "scale": 0.5,
+      "frame_count": 32,
+      "line_length": 8
+    },
+    "shadow": {
+      "filename": "__industrial-reskin__/graphics/entity/burner-mining-drill/burner-mining-drill-east_flipped-shadow.png",
+      "priority": "high",
+      "width": 201,
+      "height": 90,
+      "shift": [
+        0.626562,
+        0.23125
+      ],
+      "scale": 0.5,
+      "draw_as_shadow": true,
+      "frame_count": 1,
+      "line_length": 1,
+      "repeat_count": 32
+    }
+  },
+  "south_flipped": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/burner-mining-drill/burner-mining-drill-south_flipped.png",
+      "priority": "high",
+      "width": 124,
+      "height": 135,
+      "shift": [
+        -0.00625,
+        -0.151562
+      ],
+      "scale": 0.5,
+      "frame_count": 32,
+      "line_length": 8
+    },
+    "shadow": {
+      "filename": "__industrial-reskin__/graphics/entity/burner-mining-drill/burner-mining-drill-south_flipped-shadow.png",
+      "priority": "high",
+      "width": 201,
+      "height": 97,
+      "shift": [
+        0.626562,
+        0.285938
+      ],
+      "scale": 0.5,
+      "draw_as_shadow": true,
+      "frame_count": 1,
+      "line_length": 1,
+      "repeat_count": 32
+    }
+  },
+  "west_flipped": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/burner-mining-drill/burner-mining-drill-west_flipped.png",
+      "priority": "high",
+      "width": 128,
+      "height": 121,
+      "shift": [
+        -0.0375,
+        -0.042187
+      ],
+      "scale": 0.5,
+      "frame_count": 32,
+      "line_length": 8
+    },
+    "shadow": {
+      "filename": "__industrial-reskin__/graphics/entity/burner-mining-drill/burner-mining-drill-west_flipped-shadow.png",
+      "priority": "high",
+      "width": 201,
+      "height": 102,
+      "shift": [
+        0.626562,
+        0.325
+      ],
+      "scale": 0.5,
+      "draw_as_shadow": true,
+      "frame_count": 1,
+      "line_length": 1,
+      "repeat_count": 32
+    }
+  },
+  "smoke": {
+    "north": [
+      0.55,
+      -0.3182
+    ],
+    "east": [
+      -0.55,
+      -0.3182
+    ],
+    "south": [
+      -0.55,
+      -1.096
+    ],
+    "west": [
+      0.55,
+      -1.096
+    ],
+    "north_flipped": [
+      -0.55,
+      -0.3182
+    ],
+    "east_flipped": [
+      -0.55,
+      -1.096
+    ],
+    "south_flipped": [
+      0.55,
+      -1.096
+    ],
+    "west_flipped": [
+      0.55,
+      -0.3182
+    ]
+  },
+  "icon": {
+    "filename": "__industrial-reskin__/graphics/icons/burner-mining-drill.png",
+    "size": 64
+  }
+}

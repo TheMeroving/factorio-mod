@@ -146,3 +146,30 @@ def render_static(name, out, build, frame, center_shift, body_height, points,
     with open(os.path.join(out, "frames.json"), "w") as fh:
         json.dump(meta, fh, indent=2)
     print("PUNTI", json.dumps(meta["extra"]["points"]))
+
+
+def auger(name, root, center, z0, height, radius, turns, material):
+    """Coclea: lama a elica attorno a un asse verticale (modificatore Screw)."""
+    import bmesh
+    import math
+    mesh = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    v = [bm.verts.new((r, 0.0, 0.0)) for r in (0.07, radius)]
+    bm.edges.new(v)
+    bm.to_mesh(mesh)
+    bm.free()
+    o = bpy.data.objects.new(name, mesh)
+    bpy.context.scene.collection.objects.link(o)
+    o.location = (center[0], center[1], z0)
+    scr = o.modifiers.new("screw", "SCREW")
+    scr.axis = "Z"
+    scr.angle = 2 * math.pi * turns
+    scr.screw_offset = height
+    scr.steps = int(48 * turns)
+    scr.render_steps = int(48 * turns)
+    scr.use_smooth_shade = True
+    sol = o.modifiers.new("solid", "SOLIDIFY")
+    sol.thickness = 0.03
+    o.data.materials.append(material)
+    o.parent = root
+    return o
