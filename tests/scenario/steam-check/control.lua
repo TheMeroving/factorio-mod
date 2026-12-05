@@ -59,9 +59,9 @@ script.on_event(defines.events.on_player_created, function()
   storage.t0 = game.tick
 end)
 
-local function shot(path, pos, res, zoom)
+local function shot(path, pos, res, zoom, daytime)
   game.take_screenshot({surface = game.surfaces[1], position = pos, resolution = res, zoom = zoom,
-    daytime = 0, path = "steam-check/" .. path, show_entity_info = false, force_render = true})
+    daytime = daytime or 0, path = "steam-check/" .. path, show_entity_info = false, force_render = true})
 end
 
 script.on_event(defines.events.on_tick, function(e)
@@ -69,6 +69,9 @@ script.on_event(defines.events.on_tick, function(e)
   local t = e.tick - storage.t0
   if t == 600 then
     local out = {}
+    -- di notte: fuoco della caldaia (layer glow) e luci
+    shot("notte-A.png", {8.5, 6}, {x = 500, y = 400}, 3, 0.5)
+    shot("notte-B.png", {15, -1.5}, {x = 500, y = 500}, 3, 0.5)
     for _, p in pairs(storage.pumps) do
       local amount = 0
       if p.pipe and p.pipe.valid then
@@ -87,6 +90,9 @@ script.on_event(defines.events.on_tick, function(e)
     shot("tutto.png", {12, 4}, {x = 1400, y = 1100}, 1.5)
     shot("centrale-A.png", {8.5, 9}, {x = 600, y = 900}, 2.5)
     shot("centrale-B.png", {18, -1.5}, {x = 1100, y = 500}, 2.5)
+    -- di notte: fuoco della caldaia (layer glow) e luci
+    shot("notte-A.png", {8.5, 6}, {x = 500, y = 400}, 3, 0.5)
+    shot("notte-B.png", {15, -1.5}, {x = 500, y = 500}, 3, 0.5)
     for _, p in pairs(storage.pumps) do
       shot("pompa-" .. p.name .. ".png", p.pump.position, {x = 400, y = 400}, 4)
     end

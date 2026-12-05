@@ -74,6 +74,9 @@ def build(root):
     fire["glow"] = True
     fire["glow_only"] = True
     ec.box("fire", (0.46, 0.02, 0.22), (0, -0.83, 0.33), fire, root, 0)
+    # feritoie incandescenti sul tetto del focolare: si vedono di notte da ogni direzione
+    for k, x in enumerate((-0.36, 0.0, 0.36)):
+        ec.box(f"vent_{k}", (0.2, 0.3, 0.012), (x, -0.55, 0.772), fire, root, 0)
     # camino
     ec.cylinder("chimney", 0.12, CHIMNEY_TOP - 0.1, (CHIMNEY[0], CHIMNEY[1], 0.1 + (CHIMNEY_TOP - 0.1) / 2),
                 light, root, vertices=24, bevel=0.01)
@@ -98,6 +101,7 @@ def plumbing(root, rot):
     ext = (1.43, 0.9) if north_like else (0.9, 1.43)        # mezza impronta del corpo nel modello
     dome = Vector((0.0, 0.2, 0))
     dome.rotate(Euler((0, 0, rot)))
+    water = []
     for name, g, d in CONNECTIONS:
         for _ in range(turns):
             g, d = (-g[1], g[0]), TURN[d]
@@ -125,6 +129,15 @@ def plumbing(root, rot):
             ec.box("steam_elbow", (0.3, 0.3, 0.3), (inner[0], inner[1], PIPE_Z), dark, root, 0.03)
         else:
             ec.box(f"{name}_valve", (0.32, 0.32, 0.46), (inner[0], inner[1], 0.25), dark, root, 0.03)
+            water.append(inner)
+    # collettore dell'acqua: le due prese stanno nella fila del focolare (posizione fissata
+    # dal gioco), un tubo unico le unisce passando davanti al corpo, cosi si legge che
+    # l'acqua attraversa la caldaia
+    (x0, y0), (x1, y1) = water
+    along_x = abs(x1 - x0) > abs(y1 - y0)
+    ec.cylinder("water_header", pc.R * 0.85, math.hypot(x1 - x0, y1 - y0), ((x0 + x1) / 2, (y0 + y1) / 2, PIPE_Z),
+                light, root, vertices=32, bevel=0.004,
+                rotation=(0, math.pi / 2, 0) if along_x else (math.pi / 2, 0, 0))
 
 
 def clear_plumbing(root):
@@ -139,7 +152,7 @@ def main():
     root = ec.root_empty(rig)
     build(root)
     pipes = ec.root_empty(rig)
-    parts, smoke = {}, {}
+    parts, smoke, fire_light = {}, {}, {}
     for dname, rot in DIRECTIONS:
         root.rotation_euler = (0, 0, rot)
         clear_plumbing(pipes)
@@ -150,6 +163,9 @@ def main():
         p = Vector((CHIMNEY[0], CHIMNEY[1], CHIMNEY_TOP + 0.05))
         p.rotate(Euler((0, 0, rot)))
         smoke[dname] = ec.project(tuple(p), BODY_H)["screen"]
+        q = Vector((0, -0.55, 0.0))
+        q.rotate(Euler((0, 0, rot)))
+        fire_light[dname] = ec.project(tuple(q), BODY_H)["screen"]
         print("DIREZIONE", dname)
         if PREVIEW:
             break
@@ -158,7 +174,9 @@ def main():
     plumbing(pipes, 0.0)
     icon.render(os.path.join(OUT, "icon.png"), rig)
     with open(os.path.join(OUT, "frames.json"), "w") as fh:
-        json.dump({"name": NAME, "parts": parts, "icon": "icon.png", "extra": {"smoke": smoke}}, fh, indent=2)
+        json.dump({"name": NAME, "parts": parts, "icon": "icon.png", "extra": {"smoke": smoke, "fire_light": fire_light},
+                   "lights": [{"name": f"{NAME}-light", "radius": 2.4, "shift": [0, 0],
+                               "color": [255, 170, 110]}]}, fh, indent=2)
 
 
 main()

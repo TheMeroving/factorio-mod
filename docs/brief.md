@@ -392,8 +392,12 @@ Comandi: `tools/build_entity.sh offshore-pump`, `boiler`, `steam-engine`; modell
   due centrali complete, motori verticali e orizzontali, con un carico): acqua in tutti i
   tubi, caldaie al lavoro, **4 motori a 900 kW**; animazione dei motori diversa in 19
   intervalli su 19 in entrambi gli orientamenti; fumo dal camino. Lo scenario sceglieva la
-  casella sbagliata per la pompa a sud (sulla terra): corretto. Non ancora guardato di
-  notte il fuoco della caldaia.
+  casella sbagliata per la pompa a sud (sulla terra): corretto. Fuoco della caldaia di
+  notte guardato il 2026-12-05: la bocca si vedeva appena (di fianco o nascosta verso
+  sud); aggiunte tre feritoie incandescenti sul tetto del focolare (glow, visibili da
+  ogni direzione) e una luce calda sul terreno attorno al focolare
+  (`pictures.<dir>.fire_glow`, draw_as_light) mentre brucia. Verificato con gli
+  screenshot notturni di steam-check (`notte-A.png`, `notte-B.png`).
 - **Tronchetti della caldaia allineati ai tubi (2026-12-04):** l'utente vedeva il
   collegamento del vapore "in mezzo al nulla". La caldaia usa la prospettiva delle
   macchine (profondità × 0,71, metà altezza sul centro), i tubi quella delle caselle: il
@@ -404,6 +408,9 @@ Comandi: `tools/build_entity.sh offshore-pump`, `boiler`, `steam-engine`; modell
   Il tubo del vapore in quota andava in diagonale dal duomo e sembrava una barra storta
   (utente: "barra inclinata"): ora duomo al centro, tratti dritti con gomiti scuri e
   discesa verticale sul collegamento (dritto a nord e a sud, a L a est e a ovest).
+  Prese dell'acqua "decentrate" (utente, 2026-12-05): il gioco le mette nella fila del
+  focolare, non al centro (come il vanilla). Aggiunto un collettore che le unisce
+  passando davanti al corpo, così si legge che l'acqua attraversa la caldaia.
 - **Nota:** Steam a volte chiede conferma per avviare il gioco con `--load-scenario`; senza
   conferma il gioco non parte (il lancio resta in coda).
 
@@ -438,8 +445,9 @@ Comandi: `tools/build_entity.sh pipe`, `pipe-to-ground`, `pipe-covers`; pezzi co
   `pipe_common.stub()`, che calcola il punto del modello che cade sull'asse dei tubi
   (tiene conto di body_height e profondità allungata). Verificato con `pipe-check` (4
   caldaie) e `steam-check` (pompe nelle 4 direzioni, 4 motori a 900 kW).
-- **Ancora vanilla:** i tubetti `pipe_picture` disegnati da alcune macchine (es. serbatoio,
-  assembler 2/3) e i resti del tubo distrutto.
+- **Ancora vanilla:** i resti del tubo distrutto. Le macchine col tubetto proprio
+  `pipe_picture` sono solo assembler 2 e 3 (da fare con le varianti di livello); il
+  serbatoio è tutto vanilla, flange comprese (struttura ancora da fare).
 
 ### Icone (2026-12-01)
 `tools/blender/icon.py` rende l'entità a 256 px con la stessa vista del gioco, inquadrata

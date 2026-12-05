@@ -340,9 +340,13 @@ do
   local s = sprites("boiler")
   local boiler = data.raw["boiler"]["boiler"]
   for _, dir in pairs({"north", "east", "south", "west"}) do
+    local light = table.deepcopy(s.light)
+    light.shift = s.fire_light[dir]
     boiler.pictures[dir] = {
       structure = {layers = {s[dir].color, s[dir].shadow}},
       fire = s[dir].glow,
+      -- luce calda sul terreno attorno al focolare mentre brucia
+      fire_glow = light,
     }
   end
   for _, smoke in pairs(boiler.energy_source.smoke or {}) do
