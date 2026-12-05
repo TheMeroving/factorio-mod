@@ -143,6 +143,9 @@ local function build(surface)
     local boiler = surface.create_entity({name = "boiler", position = {29.5, 27}, direction = defines.direction.north,
                                           force = "player"})
     boiler.insert({name = "coal", count = 50})
+    -- serbatoio a est della linea: collegamento ovest (in alto a sinistra) sul tubo in 27.5, 15.5
+    surface.create_entity({name = "storage-tank", position = {29.5, 16.5}, direction = defines.direction.north,
+                           force = "player"})
   end)
 end
 
@@ -163,7 +166,8 @@ script.on_event(defines.events.on_player_created, function(e)
       {"stone-furnace", 20}, {"inserter", 50}, {"transport-belt", 200}, {"underground-belt", 50}, {"splitter", 50},
       {"wooden-chest", 20}, {"iron-chest", 20}, {"steel-chest", 20}, {"warehouse", 10},
       {"burner-mining-drill", 20}, {"electric-mining-drill", 20}, {"coal", 100},
-      {"offshore-pump", 10}, {"boiler", 10}, {"steam-engine", 20}, {"pipe", 100}, {"pipe-to-ground", 20}}) do
+      {"offshore-pump", 10}, {"boiler", 10}, {"steam-engine", 20}, {"pipe", 100}, {"pipe-to-ground", 20},
+      {"storage-tank", 10}}) do
     try("inventario " .. it[1], function() p.insert({name = it[1], count = it[2]}) end)
   end
   try("barra rapida", function()

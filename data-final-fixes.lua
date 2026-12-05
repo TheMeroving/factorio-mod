@@ -440,6 +440,23 @@ do
   log(log_prefix .. "coperture dei tubi sostituite: " .. replaced)
 end
 
+do
+  -- Serbatoio: cilindro verticale, due orientamenti come il vanilla (two_direction_only:
+  -- nord = collettori in alto a sinistra e in basso a destra, est = gli altri due angoli).
+  -- L'indicatore di livello ha il vetro trasparente: sotto il fondo nero (window_bg) e il
+  -- fluido del gioco nel window_bounding_box.
+  local s = sprites("storage-tank")
+  local tank = data.raw["storage-tank"]["storage-tank"]
+  local function pic(dir) return {layers = {s[dir].color, s[dir].shadow}} end
+  tank.pictures.picture = {north = pic("north"), east = pic("east"), south = pic("north"), west = pic("east")}
+  -- come nel vanilla lo sfondo si disegna sul window_bounding_box, senza shift proprio
+  local bg = table.deepcopy(s.window_bg.color)
+  bg.shift = nil
+  tank.pictures.window_background = bg
+  tank.window_bounding_box = s.window
+  log(log_prefix .. "grafica nuova: storage-tank")
+end
+
 -- Casse: moduli di stoccaggio 1x1 (decisione del 2026-12-04, "via di mezzo"): stessa
 -- capacita del vanilla (16/32/48), grafica nuova. Scala di tono chiaro/medio/scuro.
 -- La cassa infinita (solo editor e scenari di prova, es. la vetrina) ha un modulo azzurro.
@@ -483,6 +500,7 @@ for _, entry in pairs({
   {"steam-engine", "generator"},
   {"pipe", "pipe"},
   {"pipe-to-ground", "pipe-to-ground"},
+  {"storage-tank", "storage-tank"},
 }) do
   local name, entity_type = entry[1], entry[2]
   local icon = sprites(name).icon

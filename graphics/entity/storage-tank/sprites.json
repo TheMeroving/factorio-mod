@@ -1,0 +1,89 @@
+{
+  "north": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/storage-tank/storage-tank-north.png",
+      "priority": "high",
+      "width": 196,
+      "height": 222,
+      "shift": [
+        0.0,
+        0.0
+      ],
+      "scale": 0.5,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "shadow": {
+      "filename": "__industrial-reskin__/graphics/entity/storage-tank/storage-tank-north-shadow.png",
+      "priority": "high",
+      "width": 287,
+      "height": 330,
+      "shift": [
+        0.757812,
+        -0.625
+      ],
+      "scale": 0.5,
+      "draw_as_shadow": true,
+      "frame_count": 1,
+      "line_length": 1
+    }
+  },
+  "east": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/storage-tank/storage-tank-east.png",
+      "priority": "high",
+      "width": 197,
+      "height": 222,
+      "shift": [
+        -0.007812,
+        0.0
+      ],
+      "scale": 0.5,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "shadow": {
+      "filename": "__industrial-reskin__/graphics/entity/storage-tank/storage-tank-east-shadow.png",
+      "priority": "high",
+      "width": 287,
+      "height": 330,
+      "shift": [
+        0.757812,
+        -0.625
+      ],
+      "scale": 0.5,
+      "draw_as_shadow": true,
+      "frame_count": 1,
+      "line_length": 1
+    }
+  },
+  "window_bg": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/storage-tank/storage-tank-window_bg.png",
+      "priority": "high",
+      "width": 16,
+      "height": 46,
+      "shift": [
+        0.0,
+        0.859375
+      ],
+      "scale": 0.5,
+      "frame_count": 1,
+      "line_length": 1
+    }
+  },
+  "window": [
+    [
+      -0.08,
+      0.5374
+    ],
+    [
+      0.08,
+      1.1738
+    ]
+  ],
+  "icon": {
+    "filename": "__industrial-reskin__/graphics/icons/storage-tank.png",
+    "size": 64
+  }
+}

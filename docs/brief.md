@@ -454,8 +454,28 @@ Comandi: `tools/build_entity.sh pipe`, `pipe-to-ground`, `pipe-covers`; pezzi co
   (tiene conto di body_height e profondità allungata). Verificato con `pipe-check` (4
   caldaie) e `steam-check` (pompe nelle 4 direzioni, 4 motori a 900 kW).
 - **Ancora vanilla:** i resti del tubo distrutto. Le macchine col tubetto proprio
-  `pipe_picture` sono solo assembler 2 e 3 (da fare con le varianti di livello); il
-  serbatoio è tutto vanilla, flange comprese (struttura ancora da fare).
+  `pipe_picture` sono solo assembler 2 e 3 (da fare con le varianti di livello).
+
+### Serbatoio, versione 1 (2026-12-05)
+Comando: `tools/build_entity.sh storage-tank`; script `tools/blender/entities/storage_tank.py`.
+- **Forma (proposta A, scelta dall'utente fra cilindro, sfera su gambe e largo e basso):**
+  cilindro verticale d'acciaio chiaro con tre fasce scure, tetto a cupola bassa, passo
+  d'uomo e sfiato, scala gialla sul fronte destro, basamento scuro su tutta l'impronta 3×3
+  con bordo a strisce.
+- **Collegamenti:** due orientamenti come il vanilla (`two_direction_only`). In ogni angolo
+  collegato un collettore scuro con volantino giallo, dove arrivano i tronchetti
+  (`pipe_common.stub`, sull'asse dei tubi) e da cui parte un tubo verso il corpo. Sud e
+  ovest riusano gli sprite di nord ed est.
+- **Indicatore di livello** sul fronte: cornice scura con vetro trasparente (holdout); il
+  gioco disegna sotto il fondo nero (`window_background`, senza shift: il gioco lo mette
+  sul `window_bounding_box`, con lo shift del ritaglio finiva sotto il basamento) e il
+  fluido, che sale dal basso col livello.
+- **Verifica** (scenario `tests/scenario/tank-check`): tubi su tutti e quattro i
+  collegamenti nei due orientamenti, giunti sui collettori; serbatoi vuoto, a metà
+  d'acqua, pieno di petrolio e di vapore (12112, 25000, 15000 letti dal report): acqua a
+  metà del vetro, vapore bianco, petrolio scuro, vuoto nero. Da lontano (zoom 1) corpo,
+  basamento e volantini restano leggibili. Vetrina: serbatoio sulla linea d'acqua, si
+  riempie dalla pompa; 10 serbatoi nell'inventario.
 
 ### Icone (2026-12-01)
 `tools/blender/icon.py` rende l'entità a 256 px con la stessa vista del gioco, inquadrata
