@@ -95,8 +95,15 @@ def plumbing(root, rot):
     """Tronchetti dei tubi (acqua ai lati, vapore) fino al punto in cui il gioco disegna
     l'asse dei nostri tubi (pipe_common.stub), per la direzione con rotazione rot. Non
     ruotano col corpo: la prospettiva della caldaia e quella dei tubi sono diverse."""
-    light, dark = style.paint("steel"), style.dark_metal()
+    light, dark, orange, hz = style.paint("steel"), style.dark_metal(), style.paint("paint_orange"), style.hazard(0.06)
     turns = round(-rot / (math.pi / 2)) % 4
+    # basamento sull'impronta intera (3x2 o 2x3 caselle) come la vede il gioco: un punto a
+    # terra (gx, gy) cade sullo schermo dove y del modello = BODY_H/2 - gy * sqrt(2). Cosi i
+    # tronchetti corrono sopra il basamento e non sopra l'erba.
+    w, h = (1.5, 1.0) if turns % 2 == 0 else (1.0, 1.5)
+    y_front, y_back = BODY_H / 2 - h * math.sqrt(2), BODY_H / 2 + h * math.sqrt(2)
+    ec.box("footprint", (2 * w - 0.06, y_back - y_front - 0.06, 0.05), (0, (y_front + y_back) / 2, 0.025),
+           dark, root, 0.01)
     north_like = turns % 2 == 0
     ext = (1.43, 0.9) if north_like else (0.9, 1.43)        # mezza impronta del corpo nel modello
     dome = Vector((0.0, 0.2, 0))
@@ -108,6 +115,8 @@ def plumbing(root, rot):
         along_x = d in ("E", "W")
         sign = 1 if d in ("E", "N") else -1
         inner = pc.stub(name, root, g, d, sign * (ext[0 if along_x else 1] - 0.15), BODY_H, pc.mats())
+        c45 = math.cos(math.radians(45))
+        bxy = (g[0], (-g[1] - (PIPE_Z - BODY_H / 2) * c45) / c45)      # punto sul bordo (come stub)
         if name == "steam":
             # dal duomo: tratti dritti in quota con gomiti scuri, poi giu sul tronchetto
             top = 1.62
@@ -128,8 +137,15 @@ def plumbing(root, rot):
                         vertices=16, bevel=0.005)
             ec.box("steam_elbow", (0.3, 0.3, 0.3), (inner[0], inner[1], PIPE_Z), dark, root, 0.03)
         else:
-            ec.box(f"{name}_valve", (0.32, 0.32, 0.46), (inner[0], inner[1], 0.25), dark, root, 0.03)
+            # casotto arancio a terra, attaccato al corpo, con coperchio scuro e fascia
+            hh = PIPE_Z + pc.R + 0.14
+            ec.box(f"{name}_house", (0.5, 0.5, hh), (inner[0], inner[1], hh / 2), orange, root, 0.03)
+            ec.box(f"{name}_lid", (0.54, 0.54, 0.05), (inner[0], inner[1], hh + 0.02), dark, root, 0.01)
+            ec.box(f"{name}_band", (0.52, 0.52, 0.06), (inner[0], inner[1], 0.07), hz, root, 0.006)
             water.append(inner)
+        # sella sotto ogni tronchetto, a meta fra il corpo e il bordo
+        mid = ((bxy[0] + inner[0]) / 2, (bxy[1] + inner[1]) / 2)
+        ec.box(f"{name}_saddle", (0.3, 0.3, PIPE_Z), (mid[0], mid[1], PIPE_Z / 2), dark, root, 0.02)
     # collettore dell'acqua: le due prese stanno nella fila del focolare (posizione fissata
     # dal gioco), un tubo unico le unisce passando davanti al corpo, cosi si legge che
     # l'acqua attraversa la caldaia

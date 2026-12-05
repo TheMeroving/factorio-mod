@@ -411,6 +411,10 @@ Comandi: `tools/build_entity.sh offshore-pump`, `boiler`, `steam-engine`; modell
   Prese dell'acqua "decentrate" (utente, 2026-12-05): il gioco le mette nella fila del
   focolare, non al centro (come il vanilla). Aggiunto un collettore che le unisce
   passando davanti al corpo, così si legge che l'acqua attraversa la caldaia.
+  Casotti delle prese poco visibili e tubetti "per aria" a zoom lontano (utente,
+  2026-12-05): basamento scuro esteso all'impronta intera come la vede il gioco (i
+  tronchetti corrono sopra il basamento, non sull'erba), casotti arancio più grandi a
+  terra con coperchio scuro e fascia a strisce, sella sotto ogni tronchetto.
 - **Nota:** Steam a volte chiede conferma per avviare il gioco con `--load-scenario`; senza
   conferma il gioco non parte (il lancio resta in coda). **Risolto il 2026-12-05:** con il
   file `steam_appid.txt` (contenuto `427520`) in `factorio.app/Contents/MacOS/` il gioco
