@@ -24,7 +24,9 @@ visivi in `docs/reference/`.
 - Gioco: Factorio **2.1.25** versione Steam (mac-arm64), solo `base`, Space Age non installato.
 - Dati del gioco:
   `~/Library/Application Support/Steam/steamapps/common/Factorio/factorio.app/Contents/data/`
-- Eseguibile: `.../factorio.app/Contents/MacOS/factorio`
+- Eseguibile: `.../factorio.app/Contents/MacOS/factorio` — lanciarlo da quella cartella: lì c'è
+  `steam_appid.txt` (427520), così non si rilancia via Steam e Steam non chiede conferma
+  degli argomenti (se sparisce dopo un aggiornamento, ricrearlo)
 - Mod: `~/Library/Application Support/factorio/mods/` — il repository è collegato con un
   symlink `mods/industrial-reskin -> ~/src/factorio-mod`
 - Dump dei prototipi: `script-output/data-raw-dump.json` (prodotto da `--dump-data`)

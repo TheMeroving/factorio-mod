@@ -412,7 +412,11 @@ Comandi: `tools/build_entity.sh offshore-pump`, `boiler`, `steam-engine`; modell
   focolare, non al centro (come il vanilla). Aggiunto un collettore che le unisce
   passando davanti al corpo, così si legge che l'acqua attraversa la caldaia.
 - **Nota:** Steam a volte chiede conferma per avviare il gioco con `--load-scenario`; senza
-  conferma il gioco non parte (il lancio resta in coda).
+  conferma il gioco non parte (il lancio resta in coda). **Risolto il 2026-12-05:** con il
+  file `steam_appid.txt` (contenuto `427520`) in `factorio.app/Contents/MacOS/` il gioco
+  non si rilancia più attraverso Steam e parte subito con gli argomenti; va lanciato da
+  quella cartella (`cd .../Contents/MacOS && ./factorio --load-scenario <nome>`), con Steam
+  aperto. Se Steam verifica o aggiorna i file del gioco il file può sparire: ricrearlo.
 
 ### Tubi (2026-12-04)
 Comandi: `tools/build_entity.sh pipe`, `pipe-to-ground`, `pipe-covers`; pezzi comuni in
