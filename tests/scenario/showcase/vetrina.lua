@@ -13,6 +13,7 @@ V.zones = {
   {"Circuiti e robot", 37, 60, {0, 54, 78, 67}}, {"Trivelle, casse, pali", 37, 73, {0, 68, 78, 79}},
   {"Silo", 102, 12, {86, 1, 122, 25}}, {"Centrale nucleare", 104, 42, {86, 29, 128, 53}},
   {"Solare e accumulatori", 104, 61, {86, 55, 122, 69}}, {"Stazione a tre vie", 64, 103}, {"Stazione nord", 84, -10},
+  {"Pavimenti e terreni", -31, 28},
 }
 
 local function S() return game.surfaces[1] end
@@ -389,6 +390,33 @@ function B.treni()
   end
 end
 
+-- Suoli: i terreni naturali, i pavimenti con strisce e colori, un lago con i moli. A ovest delle altre zone.
+function B.suoli()
+  local s, t, x0 = S(), {}, -46
+  local area = {{x0 - 2, 0}, {-14, 60}}                       -- a destra passa la monorotaia
+  local n = s.count_entities_filtered({area = area, force = "player"})
+  if n > 0 then error("zona occupata da " .. n .. " strutture") end
+  for _, e in pairs(s.find_entities_filtered({area = area})) do if e.type ~= "character" then e.destroy() end end
+  for x = x0 - 2, -15 do for y = 0, 59 do t[#t + 1] = {name = "grass-1", position = {x, y}} end end
+  s.set_tiles(t); t = {}
+  local function fill(name, x, y, w, h) for i = 0, w - 1 do for j = 0, h - 1 do t[#t + 1] = {name = name, position = {x0 + x + i, y + j}} end end end
+  local function text(str, x, y) rendering.draw_text({text = str, surface = s, target = {x0 + x, y}, color = {1, 0.62, 0.25}, scale = 2}) end
+  for k, name in pairs({"grass-1", "grass-2", "grass-3", "grass-4", "dry-dirt", "dirt-1", "dirt-2", "dirt-3", "dirt-4", "dirt-5", "dirt-6", "dirt-7",
+                        "sand-1", "sand-2", "sand-3", "red-desert-0", "red-desert-1", "red-desert-2", "red-desert-3", "landfill"}) do
+    fill(name, (k - 1) % 5 * 6, 2 + math.floor((k - 1) / 5) * 5, 6, 5)
+  end
+  for k, m in pairs({{"stone-path"}, {"concrete", "hazard-concrete"}, {"refined-concrete", "refined-hazard-concrete"}}) do
+    local x = (k - 1) * 10
+    fill(m[1], x, 25, 9, 9); fill("grass-1", x + 6, 25, 3, 2); fill("grass-1", x + 2, 31, 1, 1)
+    if m[2] then fill(m[2] .. "-left", x, 25, 6, 2); fill(m[2] .. "-right", x + 5, 29, 3, 3) end
+    fill("water", x, 41, 10, 14); fill(m[1], x + 2, 39, 4, 8); fill(m[1], x + 6, 43, 2, 4); fill(m[1], x + 3, 50, 3, 2)
+  end
+  for k, c in pairs({"red", "orange", "yellow", "acid", "green", "cyan", "blue", "purple", "pink", "brown"}) do fill(c .. "-refined-concrete", (k - 1) * 3, 36, 2, 2) end
+  s.set_tiles(t)
+  s.destroy_decoratives({area = area})
+  text("Terreni naturali e discarica", 0, 0.7); text("Pietra, cemento, raffinato", 0, 23.4)
+end
+
 ---------------------------------------------------------------------------
 function V.build()
   local s, box = S(), {{-40, -40}, {170, 140}}
@@ -410,7 +438,7 @@ function V.build()
   local f = game.forces.player
   f.research_all_technologies()
   f.chart(s, box)
-  for _, n in pairs({"macchine", "chimica", "laboratori", "nastri", "circuiti", "robot", "trivelle", "silo", "nucleare", "vapore", "solare", "treni"}) do
+  for _, n in pairs({"macchine", "chimica", "laboratori", "nastri", "circuiti", "robot", "trivelle", "silo", "nucleare", "vapore", "solare", "treni", "suoli"}) do
     try(n, B[n])
   end
   for _, z in pairs(V.zones) do
@@ -479,6 +507,7 @@ local KIT = {{"small-electric-pole", 50}, {"medium-electric-pole", 50}, {"big-el
   {"assembling-machine-1", 20}, {"assembling-machine-2", 20}, {"assembling-machine-3", 20}, {"inserter", 50}, {"fast-inserter", 50},
   {"transport-belt", 200}, {"underground-belt", 50}, {"splitter", 50}, {"warehouse", 10}, {"pipe", 100}, {"pipe-to-ground", 20},
   {"storage-tank", 10}, {"pump", 10}, {"rail", 200}, {"rail-signal", 50}, {"rail-chain-signal", 50}, {"train-stop", 10},
+  {"stone-brick", 200}, {"concrete", 200}, {"hazard-concrete", 100}, {"refined-concrete", 200}, {"refined-hazard-concrete", 100}, {"landfill", 100},
   {"locomotive", 5}, {"cargo-wagon", 5}, {"fluid-wagon", 5}, {"coal", 100}}
 
 function V.start(p)
