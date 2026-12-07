@@ -11,7 +11,7 @@
 --     Si controlla dopo ogni costruzione (palo nuovo e suoi vicini) e dopo ogni
 --     demolizione (vicini del palo tolto, al tick successivo, quando il gioco li ha gia
 --     ricollegati fra loro).
---  4. Seguendo i fili visibili si arriva a una fonte di energia: vedi fix_network.
+--  4. Seguendo i fili visibili si arriva a una fonte di energia: vedi "Ricalcolo a passi".
 --
 -- Errori corretti: la prima versione controllava solo il palo nuovo, quindi un palo
 -- isolato che riceveva solo un filo invisibile restava collegato senza fili visibili, e
@@ -96,8 +96,15 @@ local SOURCE_TYPES = {"generator", "burner-generator", "solar-panel", "accumulat
                       "electric-energy-interface", "fusion-generator", "lightning-attractor"}
 local MAX_SUPPLY = 32         -- raggio massimo di ricerca dei pali attorno a una fonte
 
+local supply = {}             -- distanza per nome e qualita: dipende solo dai prototipi
+
 local function supply_box(pole)
-  local d = pole.prototype.get_supply_area_distance(pole.quality)
+  local key = pole.name .. "/" .. pole.quality.name
+  local d = supply[key]
+  if not d then
+    d = pole.prototype.get_supply_area_distance(pole.quality)
+    supply[key] = d
+  end
   local p = pole.position
   return {{p.x - d, p.y - d}, {p.x + d, p.y + d}}
 end
@@ -107,88 +114,227 @@ local function is_source_pole(pole)
                                                limit = 1}) > 0
 end
 
--- Tutti i pali della rete di `start`, seguendo i collegamenti di rame (visibili e no).
-local function network_poles(start)
-  local seen, list, queue, head = {[start.unit_number] = true}, {start}, {start}, 1
-  while head <= #queue do
-    local pole = queue[head]; head = head + 1
-    local _, conns = connections(pole)
-    for _, c in pairs(conns) do
-      local other = c.target.owner
-      if other.type == "electric-pole" and not seen[other.unit_number] then
-        seen[other.unit_number] = true
-        list[#list + 1] = other
-        queue[#queue + 1] = other
-      end
-    end
-  end
-  return list
+---------------------------------------------------------------------------
+-- Ricalcolo a passi (2026-12-08). Prima si ripercorreva tutta la rete a ogni palo posato, in
+-- un solo tick: 37 ms con 1000 pali. Ora chi cambia la rete segna il palo in
+-- storage.wires_dirty e on_tick porta avanti un lavoro alla volta, con un tetto per tick;
+-- piu pali segnati nella stessa rete si risolvono con un solo lavoro. Lo stato sta tutto in
+-- storage, cosi un salvataggio a meta lavoro riprende da dove era.
+--
+-- Fasi di un lavoro:
+--  collect  pali della rete, vicini e fonti (l'unica che interroga il gioco, la piu cara)
+--  reach    pali raggiunti dalle fonti seguendo i fili visibili; se sono tutti, fine
+--  hops     distanza dalla fonte in numero di collegamenti, su tutti i fili
+--  heap     collegamenti invisibili fra un palo raggiunto e uno no
+--  link     si rende visibile il migliore (meno passi dalla fonte, poi il piu corto), si
+--           segna raggiunto tutto il gruppo che c'e dietro, e si ripete
+---------------------------------------------------------------------------
+local BUDGET = 160            -- unita di lavoro per tick
+local COLLECT_COST = 8        -- un palo in "collect"; nelle altre fasi un palo costa 1
+
+local function mark(pole)
+  storage.wires_dirty = storage.wires_dirty or {}
+  storage.wires_dirty[pole.unit_number] = {pole = pole, job = storage.wires_job_id or 0}
 end
 
+local function new_job(start)
+  local u = start.unit_number
+  return {phase = "collect", poles = {[u] = start}, order = {u}, head = 1, adj = {}, pos = {},
+          sources = {}, reached = {}, count = 0, hops = {}, heap = {}}
+end
+
+-- Mucchio binario: il collegamento migliore in cima. A parita decidono i numeri dei pali,
+-- cosi il risultato non dipende dall'ordine di visita.
+local function before(a, b)
+  if a.h ~= b.h then return a.h < b.h end
+  if a.d ~= b.d then return a.d < b.d end
+  if a.from ~= b.from then return a.from < b.from end
+  return a.to < b.to
+end
+
+local function push(heap, x)
+  local i = #heap + 1
+  while i > 1 do
+    local up = math.floor(i / 2)
+    if not before(x, heap[up]) then break end
+    heap[i] = heap[up]; i = up
+  end
+  heap[i] = x
+end
+
+local function pop(heap)
+  local top, last, n = heap[1], heap[#heap], #heap - 1
+  heap[n + 1] = nil
+  if n > 0 then
+    local i = 1
+    while 2 * i <= n do
+      local k = 2 * i
+      if k < n and before(heap[k + 1], heap[k]) then k = k + 1 end
+      if not before(heap[k], last) then break end
+      heap[i] = heap[k]; i = k
+    end
+    heap[i] = last
+  end
+  return top
+end
+
+-- Collegamenti invisibili dal palo raggiunto u verso pali non ancora raggiunti.
+local function push_links(job, u)
+  local p = job.pos[u]
+  for v, origin in pairs(job.adj[u]) do
+    if origin == SCRIPT and job.adj[v] and not job.reached[v] then
+      local q = job.pos[v]
+      push(job.heap, {h = job.hops[u], d = (p.x - q.x) ^ 2 + (p.y - q.y) ^ 2, from = u, to = v})
+    end
+  end
+end
+
+local function reach(job, u)
+  if job.reached[u] then return end
+  job.reached[u] = true
+  job.count = job.count + 1
+  job.queue[#job.queue + 1] = u
+end
+
+-- La rete puo essere cambiata dopo "collect": si tocca il filo solo se c'e ancora.
+local function show_link(job, link)
+  local a, b = job.poles[link.from], job.poles[link.to]
+  if not (a.valid and b.valid) then return end
+  local own, conns = connections(a)
+  for _, c in pairs(conns) do
+    if c.origin == SCRIPT and c.target.owner == b then
+      set_origin(own, c.target, SCRIPT, PLAYER)
+      return
+    end
+  end
+end
+
+local function start_queue(job, phase)
+  job.phase, job.queue, job.head = phase, {}, 1
+end
+
+local PHASES = {}
+
+function PHASES.collect(job)
+  local u = job.order[job.head]
+  if not u then
+    if #job.sources == 0 then job.phase = "done" return 1 end   -- rete senza fonti
+    start_queue(job, "reach")
+    for _, s in pairs(job.sources) do reach(job, s) end
+    return #job.sources
+  end
+  job.head = job.head + 1
+  local pole = job.poles[u]
+  if not pole.valid then return 1 end
+  -- un palo segnato prima di questo lavoro e risolto da questo lavoro
+  local dirty = storage.wires_dirty
+  if dirty and dirty[u] and job.id and dirty[u].job < job.id then dirty[u] = nil end
+  local adj = {}
+  local _, conns = connections(pole)
+  for _, c in pairs(conns) do
+    local other = c.target.owner
+    local v = other.unit_number
+    if not job.poles[v] and other.type == "electric-pole" then   -- non gli interruttori
+      job.poles[v] = other
+      job.order[#job.order + 1] = v
+    end
+    if job.poles[v] and adj[v] ~= PLAYER then adj[v] = c.origin end
+  end
+  job.adj[u], job.pos[u] = adj, pole.position
+  if is_source_pole(pole) then job.sources[#job.sources + 1] = u end
+  return COLLECT_COST
+end
+
+function PHASES.reach(job)
+  local u = job.queue[job.head]
+  if not u then
+    if job.count >= #job.order then job.phase = "done" return 1 end
+    start_queue(job, "hops")
+    for _, s in pairs(job.sources) do job.hops[s] = 0; job.queue[#job.queue + 1] = s end
+    return #job.sources
+  end
+  job.head = job.head + 1
+  for v, origin in pairs(job.adj[u]) do
+    if origin == PLAYER and job.adj[v] then reach(job, v) end
+  end
+  return 1
+end
+
+function PHASES.hops(job)
+  local u = job.queue[job.head]
+  if not u then job.phase, job.head = "heap", 1 return 1 end
+  job.head = job.head + 1
+  for v in pairs(job.adj[u]) do
+    if job.adj[v] and not job.hops[v] then
+      job.hops[v] = job.hops[u] + 1
+      job.queue[#job.queue + 1] = v
+    end
+  end
+  return 1
+end
+
+function PHASES.heap(job)
+  local u = job.order[job.head]
+  if not u then start_queue(job, "link") return 1 end
+  job.head = job.head + 1
+  if job.reached[u] and job.hops[u] then push_links(job, u) end
+  return 1
+end
+
+function PHASES.link(job)
+  -- prima si completa il gruppo appena attaccato, poi si sceglie il collegamento dopo
+  local u = job.queue[job.head]
+  if u then
+    job.head = job.head + 1
+    for v, origin in pairs(job.adj[u]) do
+      if origin == PLAYER and job.adj[v] then reach(job, v) end
+    end
+    if job.hops[u] then push_links(job, u) end
+    return 2
+  end
+  local link = #job.heap > 0 and pop(job.heap)
+  if not link then job.phase = "done" return 1 end
+  if job.reached[link.to] then return 1 end
+  show_link(job, link)
+  reach(job, link.to)
+  return COLLECT_COST
+end
+
+-- Ricalcolo completo e immediato di una rete (per le prove; in gioco si usa mark).
 function M.fix_network(start)
   if not (start and start.valid and start.type == "electric-pole") then return end
-  local poles = network_poles(start)
-  local by_unit, source = {}, {}
-  local queue, head, hops = {}, 1, {}
-  for _, pole in pairs(poles) do
-    by_unit[pole.unit_number] = pole
-    if is_source_pole(pole) then
-      source[pole.unit_number] = true
-      hops[pole.unit_number] = 0
-      queue[#queue + 1] = pole
+  local job = new_job(start)
+  while job.phase ~= "done" do PHASES[job.phase](job) end
+end
+
+-- Prossimo palo segnato ancora valido, tolto dall'elenco.
+local function next_dirty()
+  for u, d in pairs(storage.wires_dirty or {}) do
+    storage.wires_dirty[u] = nil
+    if d.pole.valid then return d.pole end
+  end
+end
+
+-- Porta avanti i lavori in attesa, fino al tetto di questo tick.
+function M.step()
+  local left = BUDGET
+  while left > 0 do
+    local job = storage.wires_job
+    if not job then
+      local pole = next_dirty()
+      if not pole then return end
+      storage.wires_job_id = (storage.wires_job_id or 0) + 1
+      job = new_job(pole)
+      job.id = storage.wires_job_id
+      storage.wires_job = job
     end
+    left = left - PHASES[job.phase](job)
+    if job.phase == "done" then storage.wires_job = nil end
   end
-  if #queue == 0 then return end          -- rete senza fonti: niente da fare
-  -- distanza dalla fonte in numero di collegamenti (tutti i fili)
-  while head <= #queue do
-    local pole = queue[head]; head = head + 1
-    local _, conns = connections(pole)
-    for _, c in pairs(conns) do
-      local u = c.target.owner.unit_number
-      if by_unit[u] and hops[u] == nil then
-        hops[u] = hops[pole.unit_number] + 1
-        queue[#queue + 1] = by_unit[u]
-      end
-    end
-  end
-  -- gruppi uniti da fili visibili (union-find)
-  local parent = {}
-  local function find(u)
-    while parent[u] and parent[u] ~= u do u = parent[u] end
-    return u
-  end
-  local function union(a, b) parent[find(a)] = find(b) end
-  for u in pairs(by_unit) do parent[u] = u end
-  for u, pole in pairs(by_unit) do
-    local _, conns = connections(pole)
-    for _, c in pairs(conns) do
-      local v = c.target.owner.unit_number
-      if c.origin == PLAYER and by_unit[v] then union(u, v) end
-    end
-  end
-  -- finche esiste un gruppo senza fonte, si rende visibile il collegamento migliore
-  for _ = 1, #poles do
-    local has_source = {}
-    for u in pairs(source) do has_source[find(u)] = true end
-    local best, best_score
-    for u, pole in pairs(by_unit) do
-      if not has_source[find(u)] then
-        local own, conns = connections(pole)
-        for _, c in pairs(conns) do
-          local v = c.target.owner.unit_number
-          if c.origin == SCRIPT and by_unit[v] and find(v) ~= find(u) and hops[v] then
-            local score = hops[v] * 1e6 + dist2(pole, by_unit[v])
-            if not best_score or score < best_score then
-              best, best_score = {own = own, target = c.target, u = u, v = v}, score
-            end
-          end
-        end
-      end
-    end
-    if not best then break end
-    set_origin(best.own, best.target, SCRIPT, PLAYER)
-    union(best.u, best.v)
-  end
+end
+
+function M.busy()
+  return storage.wires_job ~= nil or next(storage.wires_dirty or {}) ~= nil
 end
 
 -- Pali che alimentano una fonte (per ricalcolare quando la fonte nasce o sparisce).
@@ -212,24 +358,27 @@ end
 
 function M.process_pending()
   local pending = storage.wires_pending
-  if not pending or #pending == 0 then return end
-  storage.wires_pending = {}
-  local done = {}
-  for _, pole in pairs(pending) do
-    M.ensure_visible(pole)
-    if pole.valid then
-      local net = pole.electric_network_id
-      if net and not done[net] then
-        done[net] = true
-        M.fix_network(pole)
+  if pending and #pending > 0 then
+    storage.wires_pending = {}
+    for _, pole in pairs(pending) do
+      if pole.valid then
+        M.ensure_visible(pole)
+        mark(pole)
       end
     end
   end
+  M.step()
 end
 
 local function queue(poles)
   storage.wires_pending = storage.wires_pending or {}
   for _, pole in pairs(poles) do storage.wires_pending[#storage.wires_pending + 1] = pole end
+end
+
+-- Palo posato: il suo filo visibile subito, il controllo della rete nei tick successivi.
+function M.pole_placed(pole)
+  M.on_pole_built(pole)
+  mark(pole)
 end
 
 function M.register()
@@ -239,8 +388,7 @@ function M.register()
     local entity = e.entity or e.destination
     if not (entity and entity.valid) then return end
     if entity.type == "electric-pole" then
-      M.on_pole_built(entity)
-      M.fix_network(entity)
+      M.pole_placed(entity)
     elseif is_source(entity) then
       queue(poles_around(entity))
     end

@@ -98,13 +98,13 @@ gli altri vengono staccati e ricollegati con origine "script". Logica identica a
 - **Regola 4 (2026-12-04, richiesta dell'utente):** seguendo i fili visibili, da ogni palo si
   arriva a una fonte di energia, se la rete ne ha una. Fonte = generatore, motore a
   vapore, pannello solare, accumulatore, interfaccia d'energia, ecc. nell'area di
-  alimentazione di un palo. `fix_network` in `scripts/wires.lua`: calcola per ogni palo la
+  alimentazione di un palo. "Ricalcolo a passi" in `scripts/wires.lua`: calcola per ogni palo la
   distanza dalla fonte in numero di collegamenti, raggruppa i pali uniti da fili visibili
   e, finché un gruppo non contiene fonti, rende visibile il collegamento invisibile che
   porta più vicino alla fonte. Si ricalcola quando si costruisce o si toglie un palo e
   quando si costruisce o si toglie una fonte. Le reti senza fonte restano con la sola
-  regola 3. Nota sulle prestazioni: il ricalcolo visita tutta la rete coinvolta a ogni
-  modifica; da misurare su reti grandi.
+  regola 3. Dal 2026-12-08 il ricalcolo avanza a passi su più tick (misure nel brief,
+  Fase 5): su reti da migliaia di pali l'effetto può comparire dopo 2-3 secondi.
 - **Verifica** (`wire-rules`, casi 11 e 12, screenshot `ramo-morto.png`, `fonte-aggiunta.png`):
   ramo morto (palo più vicino a un palo isolato che al palo sulla fonte): diventano
   visibili entrambi i fili; gruppo fitto con fonte aggiunta dopo: tutti i pali arrivano
