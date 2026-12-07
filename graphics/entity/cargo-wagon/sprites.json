@@ -1,0 +1,122 @@
+{
+  "horizontal": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/cargo-wagon/cargo-wagon-horizontal.png",
+      "priority": "high",
+      "width": 384,
+      "height": 159,
+      "shift": [
+        0.053125,
+        -0.7375
+      ],
+      "scale": 0.5,
+      "frame_count": 8,
+      "line_length": 8
+    }
+  },
+  "horizontal_mask": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/cargo-wagon/cargo-wagon-horizontal_mask.png",
+      "priority": "high",
+      "width": 395,
+      "height": 159,
+      "shift": [
+        -0.001562,
+        -0.7375
+      ],
+      "scale": 0.5,
+      "frame_count": 8,
+      "line_length": 8
+    }
+  },
+  "vertical": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/cargo-wagon/cargo-wagon-vertical.png",
+      "priority": "high",
+      "width": 122,
+      "height": 421,
+      "shift": [
+        0.00625,
+        -0.76875
+      ],
+      "scale": 0.5,
+      "frame_count": 8,
+      "line_length": 8
+    }
+  },
+  "vertical_mask": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/cargo-wagon/cargo-wagon-vertical_mask.png",
+      "priority": "high",
+      "width": 122,
+      "height": 438,
+      "shift": [
+        0.00625,
+        -0.729687
+      ],
+      "scale": 0.5,
+      "frame_count": 8,
+      "line_length": 8
+    }
+  },
+  "body": {
+    "color": {
+      "width": 450,
+      "height": 484,
+      "shift": [
+        0.00625,
+        -0.464062
+      ],
+      "scale": 0.5,
+      "filenames": [
+        "__industrial-reskin__/graphics/entity/cargo-wagon/cargo-wagon-body-1.png",
+        "__industrial-reskin__/graphics/entity/cargo-wagon/cargo-wagon-body-2.png"
+      ],
+      "priority": "high",
+      "lines_per_file": 8,
+      "line_length": 8,
+      "frame_count": 128
+    },
+    "shadow": {
+      "width": 524,
+      "height": 453,
+      "shift": [
+        1.115625,
+        0.29375
+      ],
+      "scale": 0.5,
+      "draw_as_shadow": true,
+      "filenames": [
+        "__industrial-reskin__/graphics/entity/cargo-wagon/cargo-wagon-body-shadow-1.png",
+        "__industrial-reskin__/graphics/entity/cargo-wagon/cargo-wagon-body-shadow-2.png"
+      ],
+      "priority": "high",
+      "lines_per_file": 8,
+      "line_length": 8,
+      "frame_count": 128
+    }
+  },
+  "mask": {
+    "color": {
+      "width": 408,
+      "height": 449,
+      "shift": [
+        0.00625,
+        -0.675
+      ],
+      "scale": 0.5,
+      "filenames": [
+        "__industrial-reskin__/graphics/entity/cargo-wagon/cargo-wagon-mask-1.png",
+        "__industrial-reskin__/graphics/entity/cargo-wagon/cargo-wagon-mask-2.png"
+      ],
+      "priority": "high",
+      "lines_per_file": 8,
+      "line_length": 8,
+      "frame_count": 128
+    }
+  },
+  "icon": {
+    "filename": "__industrial-reskin__/graphics/icons/cargo-wagon.png",
+    "size": 64
+  }
+}

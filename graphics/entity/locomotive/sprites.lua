@@ -1,0 +1,60 @@
+-- Generato da tools/sheets/build_sheet.py per locomotive: non modificare a mano.
+return {
+  body = {
+    color = {
+      width = 431,
+      height = 464,
+      shift = {-0.001562, -0.448437},
+      scale = 0.5,
+      filenames = {"__industrial-reskin__/graphics/entity/locomotive/locomotive-body-1.png", "__industrial-reskin__/graphics/entity/locomotive/locomotive-body-2.png", "__industrial-reskin__/graphics/entity/locomotive/locomotive-body-3.png", "__industrial-reskin__/graphics/entity/locomotive/locomotive-body-4.png"},
+      priority = "high",
+      lines_per_file = 8,
+      line_length = 8,
+      frame_count = 256,
+    },
+    shadow = {
+      width = 512,
+      height = 441,
+      shift = {1.178125, 0.35625},
+      scale = 0.5,
+      draw_as_shadow = true,
+      filenames = {"__industrial-reskin__/graphics/entity/locomotive/locomotive-body-shadow-1.png", "__industrial-reskin__/graphics/entity/locomotive/locomotive-body-shadow-2.png", "__industrial-reskin__/graphics/entity/locomotive/locomotive-body-shadow-3.png", "__industrial-reskin__/graphics/entity/locomotive/locomotive-body-shadow-4.png"},
+      priority = "high",
+      lines_per_file = 8,
+      line_length = 8,
+      frame_count = 256,
+    },
+  },
+  mask = {
+    color = {
+      width = 370,
+      height = 427,
+      shift = {0.00625, -0.70625},
+      scale = 0.5,
+      filenames = {"__industrial-reskin__/graphics/entity/locomotive/locomotive-mask-1.png", "__industrial-reskin__/graphics/entity/locomotive/locomotive-mask-2.png", "__industrial-reskin__/graphics/entity/locomotive/locomotive-mask-3.png", "__industrial-reskin__/graphics/entity/locomotive/locomotive-mask-4.png"},
+      priority = "high",
+      lines_per_file = 8,
+      line_length = 8,
+      frame_count = 256,
+    },
+  },
+  light = {
+    glow = {
+      width = 379,
+      height = 337,
+      shift = {-0.001562, 0.028125},
+      scale = 0.5,
+      draw_as_glow = true,
+      blend_mode = "additive",
+      filenames = {"__industrial-reskin__/graphics/entity/locomotive/locomotive-light-glow-1.png", "__industrial-reskin__/graphics/entity/locomotive/locomotive-light-glow-2.png", "__industrial-reskin__/graphics/entity/locomotive/locomotive-light-glow-3.png", "__industrial-reskin__/graphics/entity/locomotive/locomotive-light-glow-4.png"},
+      priority = "high",
+      lines_per_file = 8,
+      line_length = 8,
+      frame_count = 256,
+    },
+  },
+  icon = {
+    filename = "__industrial-reskin__/graphics/icons/locomotive.png",
+    size = 64,
+  },
+}
