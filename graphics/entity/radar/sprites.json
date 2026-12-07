@@ -1,0 +1,108 @@
+{
+  "body": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/radar/radar-body.png",
+      "priority": "high",
+      "width": 193,
+      "height": 272,
+      "shift": [
+        0.001562,
+        -0.609375
+      ],
+      "scale": 0.5,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "shadow": {
+      "filename": "__industrial-reskin__/graphics/entity/radar/radar-body-shadow.png",
+      "priority": "high",
+      "width": 370,
+      "height": 196,
+      "shift": [
+        1.4,
+        0.03125
+      ],
+      "scale": 0.5,
+      "draw_as_shadow": true,
+      "frame_count": 1,
+      "line_length": 1
+    }
+  },
+  "base": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/radar/radar-base.png",
+      "priority": "high",
+      "width": 193,
+      "height": 217,
+      "shift": [
+        0.001562,
+        -0.179688
+      ],
+      "scale": 0.5,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "shadow": {
+      "filename": "__industrial-reskin__/graphics/entity/radar/radar-base-shadow.png",
+      "priority": "high",
+      "width": 265,
+      "height": 196,
+      "shift": [
+        0.579687,
+        0.03125
+      ],
+      "scale": 0.5,
+      "draw_as_shadow": true,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "glow": {
+      "filename": "__industrial-reskin__/graphics/entity/radar/radar-base-glow.png",
+      "priority": "high",
+      "width": 34,
+      "height": 40,
+      "shift": [
+        -0.475,
+        0.796875
+      ],
+      "scale": 0.5,
+      "draw_as_glow": true,
+      "blend_mode": "additive",
+      "frame_count": 1,
+      "line_length": 1
+    }
+  },
+  "head": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/radar/radar-head.png",
+      "priority": "high",
+      "width": 169,
+      "height": 157,
+      "shift": [
+        0.001562,
+        -1.585938
+      ],
+      "scale": 0.5,
+      "frame_count": 64,
+      "line_length": 8
+    },
+    "shadow": {
+      "filename": "__industrial-reskin__/graphics/entity/radar/radar-head-shadow.png",
+      "priority": "high",
+      "width": 239,
+      "height": 131,
+      "shift": [
+        2.439062,
+        0.414062
+      ],
+      "scale": 0.5,
+      "draw_as_shadow": true,
+      "frame_count": 64,
+      "line_length": 8
+    }
+  },
+  "icon": {
+    "filename": "__industrial-reskin__/graphics/icons/radar.png",
+    "size": 64
+  }
+}
