@@ -1,0 +1,373 @@
+{
+  "north": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/pumpjack/pumpjack-north.png",
+      "priority": "high",
+      "width": 193,
+      "height": 222,
+      "shift": [
+        -0.001562,
+        -0.228125
+      ],
+      "scale": 0.5,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "shadow": {
+      "filename": "__industrial-reskin__/graphics/entity/pumpjack/pumpjack-north-shadow.png",
+      "priority": "high",
+      "width": 259,
+      "height": 195,
+      "shift": [
+        0.529688,
+        0.014062
+      ],
+      "scale": 0.5,
+      "draw_as_shadow": true,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "glow": {
+      "filename": "__industrial-reskin__/graphics/entity/pumpjack/pumpjack-north-glow.png",
+      "priority": "high",
+      "width": 138,
+      "height": 154,
+      "shift": [
+        0.00625,
+        -0.009375
+      ],
+      "scale": 0.5,
+      "draw_as_glow": true,
+      "blend_mode": "additive",
+      "frame_count": 1,
+      "line_length": 1
+    }
+  },
+  "north_anim": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/pumpjack/pumpjack-north_anim.png",
+      "priority": "high",
+      "width": 71,
+      "height": 63,
+      "shift": [
+        -0.954687,
+        -1.267188
+      ],
+      "scale": 0.5,
+      "frame_count": 24,
+      "line_length": 8
+    }
+  },
+  "east": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/pumpjack/pumpjack-east.png",
+      "priority": "high",
+      "width": 195,
+      "height": 222,
+      "shift": [
+        0.014063,
+        -0.228125
+      ],
+      "scale": 0.5,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "shadow": {
+      "filename": "__industrial-reskin__/graphics/entity/pumpjack/pumpjack-east-shadow.png",
+      "priority": "high",
+      "width": 259,
+      "height": 198,
+      "shift": [
+        0.529688,
+        0.0375
+      ],
+      "scale": 0.5,
+      "draw_as_shadow": true,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "glow": {
+      "filename": "__industrial-reskin__/graphics/entity/pumpjack/pumpjack-east-glow.png",
+      "priority": "high",
+      "width": 138,
+      "height": 154,
+      "shift": [
+        0.00625,
+        -0.009375
+      ],
+      "scale": 0.5,
+      "draw_as_glow": true,
+      "blend_mode": "additive",
+      "frame_count": 1,
+      "line_length": 1
+    }
+  },
+  "south": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/pumpjack/pumpjack-south.png",
+      "priority": "high",
+      "width": 193,
+      "height": 236,
+      "shift": [
+        -0.001562,
+        -0.11875
+      ],
+      "scale": 0.5,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "shadow": {
+      "filename": "__industrial-reskin__/graphics/entity/pumpjack/pumpjack-south-shadow.png",
+      "priority": "high",
+      "width": 259,
+      "height": 221,
+      "shift": [
+        0.529688,
+        0.217187
+      ],
+      "scale": 0.5,
+      "draw_as_shadow": true,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "glow": {
+      "filename": "__industrial-reskin__/graphics/entity/pumpjack/pumpjack-south-glow.png",
+      "priority": "high",
+      "width": 121,
+      "height": 153,
+      "shift": [
+        0.139063,
+        -0.017188
+      ],
+      "scale": 0.5,
+      "draw_as_glow": true,
+      "blend_mode": "additive",
+      "frame_count": 1,
+      "line_length": 1
+    }
+  },
+  "west": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/pumpjack/pumpjack-west.png",
+      "priority": "high",
+      "width": 195,
+      "height": 222,
+      "shift": [
+        -0.017187,
+        -0.228125
+      ],
+      "scale": 0.5,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "shadow": {
+      "filename": "__industrial-reskin__/graphics/entity/pumpjack/pumpjack-west-shadow.png",
+      "priority": "high",
+      "width": 259,
+      "height": 195,
+      "shift": [
+        0.529688,
+        0.014062
+      ],
+      "scale": 0.5,
+      "draw_as_shadow": true,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "glow": {
+      "filename": "__industrial-reskin__/graphics/entity/pumpjack/pumpjack-west-glow.png",
+      "priority": "high",
+      "width": 138,
+      "height": 154,
+      "shift": [
+        0.00625,
+        -0.009375
+      ],
+      "scale": 0.5,
+      "draw_as_glow": true,
+      "blend_mode": "additive",
+      "frame_count": 1,
+      "line_length": 1
+    }
+  },
+  "north_flipped": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/pumpjack/pumpjack-north_flipped.png",
+      "priority": "high",
+      "width": 193,
+      "height": 222,
+      "shift": [
+        -0.001562,
+        -0.228125
+      ],
+      "scale": 0.5,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "shadow": {
+      "filename": "__industrial-reskin__/graphics/entity/pumpjack/pumpjack-north_flipped-shadow.png",
+      "priority": "high",
+      "width": 259,
+      "height": 195,
+      "shift": [
+        0.529688,
+        0.014062
+      ],
+      "scale": 0.5,
+      "draw_as_shadow": true,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "glow": {
+      "filename": "__industrial-reskin__/graphics/entity/pumpjack/pumpjack-north_flipped-glow.png",
+      "priority": "high",
+      "width": 138,
+      "height": 154,
+      "shift": [
+        0.00625,
+        -0.009375
+      ],
+      "scale": 0.5,
+      "draw_as_glow": true,
+      "blend_mode": "additive",
+      "frame_count": 1,
+      "line_length": 1
+    }
+  },
+  "east_flipped": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/pumpjack/pumpjack-east_flipped.png",
+      "priority": "high",
+      "width": 195,
+      "height": 222,
+      "shift": [
+        0.014063,
+        -0.228125
+      ],
+      "scale": 0.5,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "shadow": {
+      "filename": "__industrial-reskin__/graphics/entity/pumpjack/pumpjack-east_flipped-shadow.png",
+      "priority": "high",
+      "width": 259,
+      "height": 195,
+      "shift": [
+        0.529688,
+        0.014062
+      ],
+      "scale": 0.5,
+      "draw_as_shadow": true,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "glow": {
+      "filename": "__industrial-reskin__/graphics/entity/pumpjack/pumpjack-east_flipped-glow.png",
+      "priority": "high",
+      "width": 138,
+      "height": 154,
+      "shift": [
+        0.00625,
+        -0.009375
+      ],
+      "scale": 0.5,
+      "draw_as_glow": true,
+      "blend_mode": "additive",
+      "frame_count": 1,
+      "line_length": 1
+    }
+  },
+  "south_flipped": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/pumpjack/pumpjack-south_flipped.png",
+      "priority": "high",
+      "width": 193,
+      "height": 236,
+      "shift": [
+        -0.001562,
+        -0.11875
+      ],
+      "scale": 0.5,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "shadow": {
+      "filename": "__industrial-reskin__/graphics/entity/pumpjack/pumpjack-south_flipped-shadow.png",
+      "priority": "high",
+      "width": 259,
+      "height": 221,
+      "shift": [
+        0.529688,
+        0.217187
+      ],
+      "scale": 0.5,
+      "draw_as_shadow": true,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "glow": {
+      "filename": "__industrial-reskin__/graphics/entity/pumpjack/pumpjack-south_flipped-glow.png",
+      "priority": "high",
+      "width": 138,
+      "height": 154,
+      "shift": [
+        0.00625,
+        -0.009375
+      ],
+      "scale": 0.5,
+      "draw_as_glow": true,
+      "blend_mode": "additive",
+      "frame_count": 1,
+      "line_length": 1
+    }
+  },
+  "west_flipped": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/pumpjack/pumpjack-west_flipped.png",
+      "priority": "high",
+      "width": 195,
+      "height": 222,
+      "shift": [
+        -0.017187,
+        -0.228125
+      ],
+      "scale": 0.5,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "shadow": {
+      "filename": "__industrial-reskin__/graphics/entity/pumpjack/pumpjack-west_flipped-shadow.png",
+      "priority": "high",
+      "width": 259,
+      "height": 198,
+      "shift": [
+        0.529688,
+        0.0375
+      ],
+      "scale": 0.5,
+      "draw_as_shadow": true,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "glow": {
+      "filename": "__industrial-reskin__/graphics/entity/pumpjack/pumpjack-west_flipped-glow.png",
+      "priority": "high",
+      "width": 131,
+      "height": 154,
+      "shift": [
+        0.060938,
+        -0.009375
+      ],
+      "scale": 0.5,
+      "draw_as_glow": true,
+      "blend_mode": "additive",
+      "frame_count": 1,
+      "line_length": 1
+    }
+  },
+  "icon": {
+    "filename": "__industrial-reskin__/graphics/icons/pumpjack.png",
+    "size": 64
+  }
+}

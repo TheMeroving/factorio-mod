@@ -1,0 +1,182 @@
+{
+  "north": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/heat-exchanger/heat-exchanger-north.png",
+      "priority": "high",
+      "width": 197,
+      "height": 172,
+      "shift": [
+        -0.001562,
+        -0.28125
+      ],
+      "scale": 0.5,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "shadow": {
+      "filename": "__industrial-reskin__/graphics/entity/heat-exchanger/heat-exchanger-north-shadow.png",
+      "priority": "high",
+      "width": 276,
+      "height": 142,
+      "shift": [
+        0.6625,
+        0.109375
+      ],
+      "scale": 0.5,
+      "draw_as_shadow": true,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "glow": {
+      "filename": "__industrial-reskin__/graphics/entity/heat-exchanger/heat-exchanger-north-glow.png",
+      "priority": "high",
+      "width": 23,
+      "height": 90,
+      "shift": [
+        -0.001562,
+        0.046875
+      ],
+      "scale": 0.5,
+      "draw_as_glow": true,
+      "blend_mode": "additive",
+      "frame_count": 1,
+      "line_length": 1
+    }
+  },
+  "east": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/heat-exchanger/heat-exchanger-east.png",
+      "priority": "high",
+      "width": 131,
+      "height": 222,
+      "shift": [
+        0.014063,
+        0.0
+      ],
+      "scale": 0.5,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "shadow": {
+      "filename": "__industrial-reskin__/graphics/entity/heat-exchanger/heat-exchanger-east-shadow.png",
+      "priority": "high",
+      "width": 237,
+      "height": 220,
+      "shift": [
+        0.857813,
+        0.21875
+      ],
+      "scale": 0.5,
+      "draw_as_shadow": true,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "glow": {
+      "filename": "__industrial-reskin__/graphics/entity/heat-exchanger/heat-exchanger-east-glow.png",
+      "priority": "high",
+      "width": 88,
+      "height": 34,
+      "shift": [
+        -0.2125,
+        -0.1875
+      ],
+      "scale": 0.5,
+      "draw_as_glow": true,
+      "blend_mode": "additive",
+      "frame_count": 1,
+      "line_length": 1
+    }
+  },
+  "south": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/heat-exchanger/heat-exchanger-south.png",
+      "priority": "high",
+      "width": 197,
+      "height": 151,
+      "shift": [
+        -0.001562,
+        0.054688
+      ],
+      "scale": 0.5,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "shadow": {
+      "filename": "__industrial-reskin__/graphics/entity/heat-exchanger/heat-exchanger-south-shadow.png",
+      "priority": "high",
+      "width": 275,
+      "height": 156,
+      "shift": [
+        0.654688,
+        0.21875
+      ],
+      "scale": 0.5,
+      "draw_as_shadow": true,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "glow": {
+      "filename": "__industrial-reskin__/graphics/entity/heat-exchanger/heat-exchanger-south-glow.png",
+      "priority": "high",
+      "width": 23,
+      "height": 85,
+      "shift": [
+        -0.001562,
+        -0.351562
+      ],
+      "scale": 0.5,
+      "draw_as_glow": true,
+      "blend_mode": "additive",
+      "frame_count": 1,
+      "line_length": 1
+    }
+  },
+  "west": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/heat-exchanger/heat-exchanger-west.png",
+      "priority": "high",
+      "width": 131,
+      "height": 221,
+      "shift": [
+        -0.017187,
+        0.007812
+      ],
+      "scale": 0.5,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "shadow": {
+      "filename": "__industrial-reskin__/graphics/entity/heat-exchanger/heat-exchanger-west-shadow.png",
+      "priority": "high",
+      "width": 198,
+      "height": 220,
+      "shift": [
+        0.553125,
+        0.21875
+      ],
+      "scale": 0.5,
+      "draw_as_shadow": true,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "glow": {
+      "filename": "__industrial-reskin__/graphics/entity/heat-exchanger/heat-exchanger-west-glow.png",
+      "priority": "high",
+      "width": 88,
+      "height": 34,
+      "shift": [
+        0.209375,
+        -0.1875
+      ],
+      "scale": 0.5,
+      "draw_as_glow": true,
+      "blend_mode": "additive",
+      "frame_count": 1,
+      "line_length": 1
+    }
+  },
+  "icon": {
+    "filename": "__industrial-reskin__/graphics/icons/heat-exchanger.png",
+    "size": 64
+  }
+}

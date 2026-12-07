@@ -1,0 +1,197 @@
+{
+  "north": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/oil-refinery/oil-refinery-north.png",
+      "priority": "high",
+      "width": 322,
+      "height": 399,
+      "shift": [
+        0.0,
+        -0.389062
+      ],
+      "scale": 0.5,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "shadow": {
+      "filename": "__industrial-reskin__/graphics/entity/oil-refinery/oil-refinery-north-shadow.png",
+      "priority": "high",
+      "width": 500,
+      "height": 408,
+      "shift": [
+        1.421875,
+        -0.240625
+      ],
+      "scale": 0.5,
+      "draw_as_shadow": true,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "glow": {
+      "filename": "__industrial-reskin__/graphics/entity/oil-refinery/oil-refinery-north-glow.png",
+      "priority": "high",
+      "width": 281,
+      "height": 346,
+      "shift": [
+        0.007812,
+        -0.725
+      ],
+      "scale": 0.5,
+      "draw_as_glow": true,
+      "blend_mode": "additive",
+      "frame_count": 1,
+      "line_length": 1
+    }
+  },
+  "north_anim": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/oil-refinery/oil-refinery-north_anim.png",
+      "priority": "high",
+      "width": 257,
+      "height": 166,
+      "shift": [
+        -0.007812,
+        0.3375
+      ],
+      "scale": 0.5,
+      "frame_count": 8,
+      "line_length": 8
+    }
+  },
+  "east": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/oil-refinery/oil-refinery-east.png",
+      "priority": "high",
+      "width": 324,
+      "height": 385,
+      "shift": [
+        0.0,
+        -0.498437
+      ],
+      "scale": 0.5,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "shadow": {
+      "filename": "__industrial-reskin__/graphics/entity/oil-refinery/oil-refinery-east-shadow.png",
+      "priority": "high",
+      "width": 500,
+      "height": 385,
+      "shift": [
+        1.421875,
+        -0.420312
+      ],
+      "scale": 0.5,
+      "draw_as_shadow": true,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "glow": {
+      "filename": "__industrial-reskin__/graphics/entity/oil-refinery/oil-refinery-east-glow.png",
+      "priority": "high",
+      "width": 281,
+      "height": 346,
+      "shift": [
+        0.007812,
+        -0.725
+      ],
+      "scale": 0.5,
+      "draw_as_glow": true,
+      "blend_mode": "additive",
+      "frame_count": 1,
+      "line_length": 1
+    }
+  },
+  "south": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/oil-refinery/oil-refinery-south.png",
+      "priority": "high",
+      "width": 322,
+      "height": 399,
+      "shift": [
+        0.0,
+        -0.389062
+      ],
+      "scale": 0.5,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "shadow": {
+      "filename": "__industrial-reskin__/graphics/entity/oil-refinery/oil-refinery-south-shadow.png",
+      "priority": "high",
+      "width": 500,
+      "height": 407,
+      "shift": [
+        1.421875,
+        -0.248437
+      ],
+      "scale": 0.5,
+      "draw_as_shadow": true,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "glow": {
+      "filename": "__industrial-reskin__/graphics/entity/oil-refinery/oil-refinery-south-glow.png",
+      "priority": "high",
+      "width": 281,
+      "height": 346,
+      "shift": [
+        0.007812,
+        -0.725
+      ],
+      "scale": 0.5,
+      "draw_as_glow": true,
+      "blend_mode": "additive",
+      "frame_count": 1,
+      "line_length": 1
+    }
+  },
+  "west": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/oil-refinery/oil-refinery-west.png",
+      "priority": "high",
+      "width": 324,
+      "height": 385,
+      "shift": [
+        0.0,
+        -0.498437
+      ],
+      "scale": 0.5,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "shadow": {
+      "filename": "__industrial-reskin__/graphics/entity/oil-refinery/oil-refinery-west-shadow.png",
+      "priority": "high",
+      "width": 500,
+      "height": 385,
+      "shift": [
+        1.421875,
+        -0.420312
+      ],
+      "scale": 0.5,
+      "draw_as_shadow": true,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "glow": {
+      "filename": "__industrial-reskin__/graphics/entity/oil-refinery/oil-refinery-west-glow.png",
+      "priority": "high",
+      "width": 281,
+      "height": 346,
+      "shift": [
+        0.007812,
+        -0.725
+      ],
+      "scale": 0.5,
+      "draw_as_glow": true,
+      "blend_mode": "additive",
+      "frame_count": 1,
+      "line_length": 1
+    }
+  },
+  "icon": {
+    "filename": "__industrial-reskin__/graphics/icons/oil-refinery.png",
+    "size": 64
+  }
+}
