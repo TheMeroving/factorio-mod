@@ -543,6 +543,54 @@ griglia e le giunzioni del gioco: cambia solo la grafica, quindi scambi e curve 
 | 33 | Vagone merci | carenato con tetto scorrevole | tre container | portelli a conchiglia | **A** |
 | 34 | Vagone cisterna | cisterna unica carenata | tre serbatoi a cupola | due cilindri gemelli | **B** |
 
+### Realizzazione delle scelte, lotti 1-4 (2026-12-07)
+Tutte le strutture scelte sono implementate: 10 del lotto 1, 10 del lotto 2, le famiglie del lotto 3
+(con il primo livello di nastri, inserter e assembler ridisegnato) e monorotaia, segnali, fermata e treni
+del lotto 4.
+
+**Catena.** `tools/build_entity.sh <nome>` riconosce i nomi in metallo (`tools/sheets/metal_names.py`) e
+lancia `tools/blender/metal.py`; motore in `metal_run.py`, schede in `metal_lotto1.py` … `metal_lotto4.py`,
+che riusano i modelli di `tools/blender/proposals/`. Il Lua è in `prototypes/metal.lua`: se gli sprite di
+un'entità mancano resta quella vanilla, con la riga "sprite mancanti" nel log. Un solo Blender alla volta
+(due insieme esauriscono la memoria Metal).
+
+**Animazioni.** Immagine ferma per ogni verso, più una "toppa" animata che contiene solo i pixel che
+cambiano (ventole, aste, ingranaggi, bracci) e uno strato di luci a parte.
+
+**Monorotaia.** I capi di ogni pezzo sono misurati in gioco (`tests/scenario/rail-ends`). Ogni pezzo si
+rende prolungato oltre i capi e si taglia sulla stessa retta del vicino. Negli scambi i rami si
+sovrappongono: la trave è divisa nei cinque strati del gioco (traverse, anima, ala, fili arancio, guida)
+e ala e guida hanno tinta piatta, così i rami si fondono qualunque sia l'ordine di disegno (difetto
+segnalato dall'utente nello scambio a tre vie).
+
+**Treni.** Locomotiva a 256 versi, vagoni a 128 (retro uguale al fronte), `apply_projection = false`
+perché il modello ruota già sulla griglia. Carrelli separati, orientati dal gioco. Le parti arancio sono
+grigie nello sprite e prendono il colore scelto dal giocatore (predefinito: il nostro arancio); la cisterna
+non ha maschera, come nel vanilla. Il tetto del vagone merci si apre alla fermata.
+
+**Verifica in gioco (2026-12-07).** `--dump-data` senza errori e nessuno "sprite mancanti". Due scenari:
+- `metal-check`: tutte le entità nei loro versi, di giorno e di notte, tre scatti a pochi tick per il
+  movimento (`tools/sheets/motion_check.py` misura i pixel cambiati) e il lancio del razzo. Si muovono in
+  lavorazione assembler, forni, centrifuga, beacon, laboratorio, radar, impianto chimico, raffineria,
+  pompe, turbine, nastri e splitter. Centrifuga, beacon e forno elettrico cambiano poco (luci, una ventola).
+- `states-check`: accumulatori in carica e in scarica, iride del roboport, coperchi delle casse logistiche
+  (visti aprirsi su passiva e richiesta; le altre tre hanno lo stesso codice ma nella prova nessun robot le
+  ha usate), segnali verde, giallo, rosso e blu confrontati con lo stato letto dal gioco, treno in marcia
+  con fari e luce di coda di notte. Il treno automatico prende il colore della fermata, come nel vanilla.
+
+**Vetrina completa (2026-12-07).** `tests/scenario/showcase` rifatto (sostituisce quello del 2026-12-01):
+`vetrina.lua` costruisce undici zone sempre al lavoro, con casse e tubi infiniti, reti separate per nucleare,
+vapore e solare, robot logistici e un cantiere che si costruisce e si smonta, un orologio a circuiti che
+accende una fila di lampade, il razzo che parte da solo e tre treni su un anello con la stazione a tre vie.
+Pannello a sinistra per saltare da una zona all'altra. `showcase-check` usa la stessa mappa a velocità 8 e
+scrive stati e scatti: in 25.200 tick (7 minuti di gioco) nessun errore, nessuna macchina senza corrente o
+materiali, 8 lanci, 10 giri per treno e tutti e tre i rami usati.
+
+**Non ridisegnati.** Automobile, carro armato, spidertron, robot, razzo, vagone d'artiglieria, binari
+vecchi (`legacy-*`) e sopraelevati, resti dei binari distrutti. Sottostazione e cassa di ferro, fatte
+prima, ora sono più povere del resto. Memoria: i fogli dei treni pesano 92 MB su 134 MB di `graphics/`,
+da misurare nella Fase 5.
+
 ### Icone (2026-12-01)
 `tools/blender/icon.py` rende l'entità a 256 px con la stessa vista del gioco, inquadrata
 sui vertici del modello e con le parti emissive accese (compresa la fiamma); `build_sheet.py`
