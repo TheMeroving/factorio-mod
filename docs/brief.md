@@ -720,6 +720,44 @@ una posa 3D apposta (braccio alzato, pinza aperta).
 - Consumo durante una sessione di prova con `sudo powermetrics` (chiedere all'utente di
   lanciarlo, serve la password).
 
+### Risultati (2026-12-08)
+MacBook Air M4 16 GB, a batteria, 2940×1846, Factorio 2.1.25 solo `base`. Stessi salvataggi caricati senza mod (V) e con
+il mod (M), a turni alternati. I salvataggi li crea `tests/scenario/bench` (vetrina più una superficie naturale con seme
+fisso), lanciato senza il mod: manca quindi il magazzino, che esiste solo nel mod.
+
+| Vista (zoom) | GPU per fotogramma V / M | Memoria del processo V / M |
+|---|---|---|
+| vicino (1) | 2,57 / 2,45 ms | 2474 / 2393 MB |
+| fabbrica (0,5) | 2,77 / 2,71 ms | 2539 / 2445 MB |
+| tutto (0,25) | 3,34 / 3,29 ms | 2551 / 2456 MB |
+| natura (0,3) | 6,05 / 5,95 ms | 2474 / 2382 MB |
+
+- Mediane di 3 giri da 1200 tick con `--benchmark-graphics` (primi 120 fotogrammi utili scartati); memoria con `footprint`.
+  60 fotogrammi al secondo in tutti i casi (16,7 ms disponibili). Le differenze di GPU sono dell'ordine della
+  variazione fra un giro e l'altro: nessun rallentamento, non un miglioramento dimostrato.
+- Memoria video stimata dal gioco: 1616 MB V, 1548 MB M. Avvio fino a "Factorio initialised": 6,0 s V, 6,1 s M.
+- Simulazione (`--benchmark`, 6000 tick, 6 giri): circa 0,165 ms per tick V, 0,167 M.
+- **Cosa pesa di più nella grafica:** i treni, 322 dei 436 milioni di pixel di `graphics/` (74%): locomotiva 182, vagone
+  merci 84, vagone cisterna 57. Terreni e pavimenti 29. Il totale in memoria resta comunque sotto il vanilla.
+- **Problema trovato e corretto: script dei fili** (`scripts/wires.lua`). A ogni palo posato si ripercorreva tutta la rete in
+  un solo tick. Ora il ricalcolo avanza a passi, con un tetto di lavoro per tick, e più pali posati nella stessa rete si
+  risolvono insieme. Misura con `tests/scenario/wire-bench` (pali medi, 10 pose per rete; nuovo: un palo ogni 5 tick, 3 giri):
+
+  | Pali | Prima, per posa: mediana / massimo | Ora, per tick di lavoro: mediana / massimo |
+  |---|---|---|
+  | 100 | 1,5 / 2,5 ms | 0,7 / 3,3 ms |
+  | 300 | 5,4 / 17 ms | 0,8 / 7,7 ms |
+  | 1000 | 37 / 81 ms | 0,8 / 12 ms |
+  | 3000 | 50 / 173 ms | 1,0 / 29 ms |
+
+  I massimi nuovi sono picchi isolati che cadono in tick diversi a ogni giro, a parità di lavoro: rumore del sistema, non
+  costo del calcolo (il 29 è uno solo su 1020 tick, gli altri sotto 10). Il prezzo: su 3000 pali un eventuale filo da rendere
+  visibile compare dopo 2-3 secondi; il filo del palo appena posato resta immediato.
+  Verificato: stessi fili visibili della versione vecchia su 30 reti casuali (130-415 pali); posa e rimozione casuali durante
+  il ricalcolo, 0 violazioni su 1377 pali; salvataggio a metà ricalcolo, ripreso con lo stesso esito; `wire-rules`
+  col mod, 0 violazioni. Non provato con robot veri in una partita.
+- **Non misurato:** consumo (`powermetrics`), partite grandi con migliaia di robot, Space Age.
+
 ## Da fare: chiusura automatica dell'inventario (richiesta del 2026-12-01)
 Quando il giocatore prende in mano un oggetto dall'inventario (E) per piazzarlo, la
 finestra si chiude da sola. Regola proposta, da verificare in gioco caso per caso:
