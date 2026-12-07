@@ -504,3 +504,8 @@ require("prototypes/metal")
 -- 9. Terreno naturale, acqua e decorazioni (prototypes/terrain.lua).
 ---------------------------------------------------------------------------
 require("prototypes/terrain")
+
+---------------------------------------------------------------------------
+-- 10. Pavimentazioni (prototypes/paving.lua).
+---------------------------------------------------------------------------
+require("prototypes/paving")

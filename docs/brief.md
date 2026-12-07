@@ -591,7 +591,7 @@ god mode: automobile, carro armato, spidertron) né per il combattimento (torret
 vagone d'artiglieria).
 
 **Ancora del gioco base (controllato sul dump il 2026-12-07).** Le altre strutture costruibili in partita sono tutte nostre.
-Restano pavimentazioni (pietra, cemento, cemento raffinato e versioni a strisce), connettori dei circuiti e lettore dei
+Restano connettori dei circuiti e lettore dei
 nastri, resti delle strutture distrutte, binari vecchi (`legacy-*`) e oggetti solo da editor. Memoria: i fogli dei treni
 pesano 92 MB su 134 MB di `graphics/`, da misurare nella Fase 5.
 
@@ -670,6 +670,27 @@ Tre proposte provate in gioco sulla stessa mappa (`proposals/terreno.py`): A sob
 - **Non verificato:** vista notturna, petrolio greggio sui nuovi suoli, memoria e frame time (Fase 5), Space Age.
 - **Ancora del gioco:** alberi, cespugli, rocce, minerali, bordo marrone della riva.
 
+### Pavimentazioni (2026-12-07)
+Tre proposte provate in gioco sullo stesso piazzale (`proposals/pavimenti.py`): A cemento industriale, B piastre metalliche,
+C fondazioni modulari. Scelta: **B**.
+
+- **Superfici** (`tools/blender/paving.py`): pietra a cubetti con listelli d'acciaio, cemento in lastre 2x2 con cornice
+  imbullonata, raffinato in lamiera mandorlata. Riquadri continui di 16x16 tile. Le strisce sono verniciate sullo stesso rilievo
+  (verso come nel vanilla, viti scoperte). In tutto 15 MB.
+- **Bordi:** cordolo, maschera e muro verso l'acqua (palancole d'acciaio; blocchi per la pietra), una variante per forma. Stanno
+  sulla casella accanto al pavimento, che sconfina di 11 px.
+- **Prototipi** (`prototypes/paving.lua`): `overlay_layout`, `mask_layout` e `background_layout` al posto di `spritesheet` e
+  `layout`. Togliendo `layout` la mappa degli effetti dell'acqua perde le posizioni (schiuma a quadrati): vanno riscritte
+  in `effect_map_layout` parte per parte. I cementi colorati usano le stesse immagini con il loro `tint`.
+- **Icone** nuove per cemento, raffinato e le due versioni a strisce.
+- **Verificato** con `paving-check`: dump senza errori; lati, angoli, rientranze, buchi, caselle isolate, contatto fra i tre
+  materiali, riva con scalini e pozze, bordo della mappa, undici colori, notte; giunta del riquadro pari a un giunto interno
+  (0,93-1,02).
+- **Vetrina:** nuova zona "Pavimenti e terreni" (terreni affiancati, pavimenti, colori, lago con i moli); controllata con
+  `showcase-check` fino a 1.800 tick, nessun errore.
+- **Non verificato:** prestazioni (Fase 5), Space Age, icone nel menu (viste solo come oggetti a terra).
+- **Ancora del gioco:** icone del mattone di pietra e della discarica.
+
 ### Icone (2026-12-01)
 `tools/blender/icon.py` rende l'entità a 256 px con la stessa vista del gioco, inquadrata
 sui vertici del modello e con le parti emissive accese (compresa la fiamma); `build_sheet.py`
@@ -712,7 +733,7 @@ finestra si chiude da sola. Regola proposta, da verificare in gioco caso per cas
 
 ## Fasi successive (non ora)
 - Restyling della UI tramite `gui-style` e schermata dei tier personalizzata.
-- Pavimentazioni, alberi, rocce e minerali.
+- Alberi, rocce e minerali.
 - Meccaniche alla Captain of Industry via script (colonia, lavoratori, manutenzione),
   eseguite a intervalli lenti e a lotti per non pesare sulle prestazioni.
 
