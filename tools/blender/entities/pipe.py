@@ -30,6 +30,7 @@ OUT = ARGS[0]
 PREVIEW = "--preview" in ARGS
 os.makedirs(OUT, exist_ok=True)
 NAME = "pipe"
+M = {}                     # materiali, riempiti da main()
 
 # nome della variante nel prototipo -> (collegamenti, finestra)
 VARIANTS = [
@@ -66,6 +67,9 @@ def window(axis, m, root):
     ec.box("win_lid", (0.42, 0.42, 0.02), (0, 0, BOX_TOP - 0.004), m["steel"], root, 0.008)
     glass = ec.box("win_glass", (WIN, WIN, 0.02), (0, 0, BOX_TOP + 0.002), m["black"], root, 0.006)
     glass.is_holdout = True     # buco trasparente: sotto il gioco disegna fondo e fluido
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            ec.box(f"win_b{sx}{sy}", (0.045, 0.045, 0.04), (sx * 0.19, sy * 0.19, BOX_TOP + 0.012), m["steel"], root, 0.008)
     for s in (-1, 1):
         if axis == "EW":
             ec.box(f"win_strip_{s}", (0.035, WIN, 0.02), (s * (WIN / 2 + 0.03), 0, BOX_TOP + 0.004),
@@ -76,7 +80,7 @@ def window(axis, m, root):
 
 
 def build(conns, win, root):
-    m = pc.mats()
+    m = M
     if not conns:
         # pezzo isolato: tratto corto nord-sud con due tappi ciechi e una sella
         pc.run("run", "N", -0.3, 0.3, m, root)
@@ -93,6 +97,8 @@ def build(conns, win, root):
         pc.saddle("saddle", d, 0.12, m, root)
     elif len(conns) == 2 and OPP[conns[0]] == conns[1]:
         pc.run("run", conns[0], -0.5, 0.5, m, root)
+        for q in (-0.3, 0.3):
+            pc.band(f"bd{q}", conns[0], q, m, root, mat="chrome", r=pc.R + 0.008, t=0.035)
         if win:
             window("NS" if conns[0] in "NS" else "EW", m, root)
         else:
@@ -110,6 +116,7 @@ def main():
     rig = camera_rig.setup(2, 2, depth_stretch=math.sqrt(2), samples=24 if PREVIEW else 64)
     root = ec.root_empty(rig)
     keep = set(bpy.data.objects)
+    M.update(pc.metal())
     color, shadow, rows = [], [], []
     variants = VARIANTS if not PREVIEW else [v for v in VARIANTS if v[0] in (
         "straight_vertical_single", "straight_horizontal", "straight_vertical_window", "corner_up_right",

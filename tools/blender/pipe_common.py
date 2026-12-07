@@ -31,6 +31,22 @@ def mats():
             "black": style.rubber(), "hz": style.hazard(0.05), "yellow": style.paint("hazard_yellow")}
 
 
+def metal():
+    """Materiali in metallo (regola del 2026-12-07) per tubi, pozzetti e coperture. Va chiamata dopo camera_rig.setup."""
+    import os
+    import sys
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "proposals"))
+    import kit2
+    return kit2.more(kit2.metal_mats())
+
+
+def band(name, d, at, m, root, mat="orange", r=R + 0.012, t=0.05):
+    """Fascia attorno al tubo alla distanza `at` dal centro."""
+    dx, dy = DIRS[d]
+    o = ec.cylinder(name, r, t, (dx * at, dy * at, Z), m[mat], root, vertices=32, bevel=0.004, rotation=_rot(d))
+    _round_across(o, d)
+
+
 def _round_across(o, d):
     """Sezione tonda dopo l'allungamento in Y: i pezzi con l'asse lungo X si accorciano in Y."""
     if d in ("E", "W"):
@@ -60,9 +76,9 @@ def flange(name, d, at, m, root, r=FLANGE_R, t=FLANGE_T, z=Z, mat=None, bolts=Tr
                     rotation=_rot(d))
     _round_across(o, d)
     if bolts:
-        # quattro bulloni d'acciaio sulla faccia interna, ben visibili a 64 px
-        for k in range(4):
-            ang = math.radians(45 + 90 * k)
+        # bulloni d'acciaio sulla faccia interna, ben visibili a 64 px
+        for k in range(8):
+            ang = math.radians(22.5 + 45 * k)
             u, w = math.cos(ang) * (r - 0.045), math.sin(ang) * (r - 0.045)
             off = at - t - 0.012
             if d in ("E", "W"):
@@ -88,6 +104,14 @@ def saddle(name, d, at, m, root):
     along, across = 0.1, 0.36
     size = (along, across * INV, Z) if d in ("E", "W") else (across, along, Z)
     ec.box(name, size, (dx * at, dy * at, Z / 2), m["dark"], root, 0.01)
+    if "plain" in m:                                    # collare d'acciaio e tirafondi ai due lati
+        band(name + "_c", d, at if d in ("N", "E") else at, m, root, mat="plain", r=R + 0.02, t=0.09)
+        ec.box(name + "_p", (0.15, 0.62, 0.04) if dx else (0.62, 0.15, 0.04), (dx * at, dy * at, 0.02), m["iron"], root, 0.01)
+        for s in (-1, 1):
+            off = s * 0.27
+            p = (dx * at, off * (1 if dx else 0) + dy * at) if dx else (off, dy * at)
+            ec.box(f"{name}_f{s}", (0.12, 0.12, 0.05), (p[0], p[1], 0.025), m["iron"], root, 0.01)
+            ec.box(f"{name}_t{s}", (0.05, 0.05, 0.04), (p[0], p[1], 0.065), m["steel"], root, 0.008)
 
 
 def drum(name, m, root, r=0.27):
@@ -99,6 +123,9 @@ def drum(name, m, root, r=0.27):
     c.scale = (1, INV, 1)
     hub = ec.cylinder(name + "_hub", 0.06, 0.03, (0, 0, h + 0.035), m["dark"], root, vertices=16, bevel=0.006)
     hub.scale = (1, INV, 1)
+    for k in range(8):
+        a = math.radians(22.5 + 45 * k)
+        ec.box(f"{name}_b{k}", (0.04, 0.04, 0.04), (math.cos(a) * r * 0.85, math.sin(a) * r * 0.85 * INV * 1.0, h + 0.01), m["steel"], root, 0.008)
 
 
 def bend(name, d1, d2, m, root):

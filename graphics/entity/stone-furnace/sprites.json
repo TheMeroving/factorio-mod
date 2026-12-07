@@ -2,11 +2,11 @@
   "color": {
     "filename": "__industrial-reskin__/graphics/entity/stone-furnace/stone-furnace.png",
     "priority": "high",
-    "width": 123,
-    "height": 157,
+    "width": 129,
+    "height": 161,
     "shift": [
-      -0.004687,
-      -0.198437
+      0.001562,
+      -0.251562
     ],
     "scale": 0.5,
     "frame_count": 1,
@@ -15,11 +15,11 @@
   "shadow": {
     "filename": "__industrial-reskin__/graphics/entity/stone-furnace/stone-furnace-shadow.png",
     "priority": "high",
-    "width": 191,
-    "height": 96,
+    "width": 217,
+    "height": 136,
     "shift": [
-      0.557813,
-      0.434375
+      0.704687,
+      0.053125
     ],
     "scale": 0.5,
     "draw_as_shadow": true,
@@ -29,11 +29,11 @@
   "glow": {
     "filename": "__industrial-reskin__/graphics/entity/stone-furnace/stone-furnace-glow.png",
     "priority": "high",
-    "width": 45,
-    "height": 22,
+    "width": 43,
+    "height": 23,
     "shift": [
-      -0.004687,
-      0.54375
+      0.001562,
+      0.545313
     ],
     "scale": 0.5,
     "draw_as_glow": true,
@@ -41,6 +41,10 @@
     "frame_count": 16,
     "line_length": 8
   },
+  "smoke": [
+    0.4,
+    -1.3506
+  ],
   "icon": {
     "filename": "__industrial-reskin__/graphics/icons/stone-furnace.png",
     "size": 64

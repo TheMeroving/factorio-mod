@@ -178,6 +178,22 @@ local function sprites(name)
   return require("graphics/entity/" .. name .. "/sprites")
 end
 
+-- Corpo fermo, toppa animata e ombra di un verso (entita rifatte in metallo, lotto 5).
+local function moving(s, dir)
+  local color, shadow, anim = table.deepcopy(s[dir].color), table.deepcopy(s[dir].shadow), s[dir .. "_anim"].color
+  color.repeat_count, shadow.repeat_count = anim.frame_count, anim.frame_count
+  return {layers = {color, table.deepcopy(anim), shadow}}
+end
+
+-- Luci di un verso (spie, brace): accese solo mentre la macchina lavora.
+local function working_lights(s, suffix)
+  local w = {fadeout = true, always_draw = false}
+  for _, dir in pairs({"north", "east", "south", "west"}) do
+    w[dir .. "_animation"] = s[dir .. (suffix or "")].glow
+  end
+  return {w}
+end
+
 do
   local s = sprites("stone-furnace")
   local furnace = data.raw["furnace"]["stone-furnace"]
@@ -189,10 +205,9 @@ do
     {fadeout = true, effect = "flicker", animation = s.glow},
     {fadeout = true, effect = "flicker", animation = s.light},
   }
-  -- Il fumo esce dalla bocca del nostro camino (nord-est): x = 0,42; y sullo schermo
-  -- = -(0,38 * sin45 + (1,85 - 0,5) * cos45) = -1,22 con la centratura a meta corpo.
+  -- Il fumo esce dalla bocca del nostro camino (punto calcolato dal modello).
   for _, smoke in pairs(furnace.energy_source.smoke or {}) do
-    smoke.position = {0.42, -1.22}
+    smoke.position = s.smoke
   end
   log(log_prefix .. "grafica nuova: stone-furnace")
 end
@@ -206,10 +221,10 @@ do
   local drill = data.raw["mining-drill"]["electric-mining-drill"]
   local anim = {}
   for _, dir in pairs({"north", "east", "south", "west"}) do
-    anim[dir] = {layers = {s[dir].color, s[dir].shadow}}
+    anim[dir] = moving(s, dir)
   end
-  drill.graphics_set = {animation = anim, animation_progress = 1}
-  drill.wet_mining_graphics_set = {animation = anim, animation_progress = 1}
+  drill.graphics_set = {animation = anim, animation_progress = 1, working_visualisations = working_lights(s)}
+  drill.wet_mining_graphics_set = table.deepcopy(drill.graphics_set)
   drill.integration_patch = nil
   log(log_prefix .. "grafica nuova: electric-mining-drill")
 end
@@ -221,11 +236,11 @@ do
   local drill = data.raw["mining-drill"]["burner-mining-drill"]
   local anim, flipped = {}, {}
   for _, dir in pairs({"north", "east", "south", "west"}) do
-    anim[dir] = {layers = {s[dir].color, s[dir].shadow}}
-    flipped[dir] = {layers = {s[dir .. "_flipped"].color, s[dir .. "_flipped"].shadow}}
+    anim[dir] = moving(s, dir)
+    flipped[dir] = moving(s, dir .. "_flipped")
   end
-  drill.graphics_set = {animation = anim, animation_progress = 1}
-  drill.graphics_set_flipped = {animation = flipped, animation_progress = 1}
+  drill.graphics_set = {animation = anim, animation_progress = 1, working_visualisations = working_lights(s)}
+  drill.graphics_set_flipped = {animation = flipped, animation_progress = 1, working_visualisations = working_lights(s, "_flipped")}
   for _, smoke in pairs(drill.energy_source.smoke or {}) do
     smoke.position = nil
     for _, dir in pairs({"north", "east", "south", "west"}) do
@@ -242,9 +257,10 @@ do
   local pump = data.raw["offshore-pump"]["offshore-pump"]
   local anim = {}
   for _, dir in pairs({"north", "east", "south", "west"}) do
-    anim[dir] = {layers = {s[dir].color, s[dir].shadow}}
+    anim[dir] = moving(s, dir)
   end
   pump.graphics_set = {animation = anim}
+  pump.water_reflection = nil   -- era la sagoma della pompa vanilla: macchie nere nell'acqua
   log(log_prefix .. "grafica nuova: offshore-pump")
 end
 
@@ -278,7 +294,7 @@ do
   local s = sprites("steam-engine")
   local engine = data.raw["generator"]["steam-engine"]
   for _, dir in pairs({"north", "east"}) do
-    engine.pictures[dir] = {animation = {layers = {s[dir].color, s[dir].shadow}}}
+    engine.pictures[dir] = {animation = moving(s, dir)}
   end
   log(log_prefix .. "grafica nuova: steam-engine")
 end

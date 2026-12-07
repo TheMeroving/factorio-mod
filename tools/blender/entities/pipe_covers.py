@@ -27,12 +27,13 @@ OUT = ARGS[0]
 PREVIEW = "--preview" in ARGS
 os.makedirs(OUT, exist_ok=True)
 NAME = "pipe-covers"
+M = {}                     # materiali, riempiti da main()
 ROWS = [("north", "N"), ("east", "E"), ("south", "S"), ("west", "W")]
 OPP = {"N": "S", "S": "N", "E": "W", "W": "E"}
 
 
 def build(d, root):
-    m = pc.mats()
+    m = M
     pc.run("run", d, -0.5, -0.3, m, root)
     pc.flange("fl", d, -0.43, m, root)
     pc.blind("cap", d, -0.27, m, root)
@@ -43,6 +44,7 @@ def main():
     rig = camera_rig.setup(2, 2, depth_stretch=math.sqrt(2), samples=24 if PREVIEW else 64)
     root = ec.root_empty(rig)
     keep = set(bpy.data.objects)
+    M.update(pc.metal())
     color, shadow = [], []
     for rname, d in ROWS:
         pc.clear(keep)

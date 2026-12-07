@@ -3,9 +3,9 @@ return {
   color = {
     filename = "__industrial-reskin__/graphics/entity/infinity-chest/infinity-chest.png",
     priority = "high",
-    width = 60,
-    height = 68,
-    shift = {0.003125, -0.004687},
+    width = 63,
+    height = 83,
+    shift = {-0.004687, -0.207812},
     scale = 0.5,
     frame_count = 1,
     line_length = 1,
@@ -13,16 +13,13 @@ return {
   shadow = {
     filename = "__industrial-reskin__/graphics/entity/infinity-chest/infinity-chest-shadow.png",
     priority = "high",
-    width = 112,
-    height = 115,
-    shift = {0.425, -0.2},
+    width = 106,
+    height = 67,
+    shift = {0.3625, 0.089063},
     scale = 0.5,
     draw_as_shadow = true,
     frame_count = 1,
     line_length = 1,
-  },
-  points = {
-
   },
   icon = {
     filename = "__industrial-reskin__/graphics/icons/infinity-chest.png",

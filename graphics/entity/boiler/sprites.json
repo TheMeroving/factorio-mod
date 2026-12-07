@@ -3,11 +3,11 @@
     "color": {
       "filename": "__industrial-reskin__/graphics/entity/boiler/boiler-north.png",
       "priority": "high",
-      "width": 202,
-      "height": 164,
+      "width": 196,
+      "height": 192,
       "shift": [
         0.0,
-        -0.25625
+        -0.484375
       ],
       "scale": 0.5,
       "frame_count": 1,
@@ -16,11 +16,11 @@
     "shadow": {
       "filename": "__industrial-reskin__/graphics/entity/boiler/boiler-north-shadow.png",
       "priority": "high",
-      "width": 274,
+      "width": 273,
       "height": 141,
       "shift": [
-        0.59375,
-        0.095312
+        0.648438,
+        0.101562
       ],
       "scale": 0.5,
       "draw_as_shadow": true,
@@ -30,11 +30,11 @@
     "glow": {
       "filename": "__industrial-reskin__/graphics/entity/boiler/boiler-north-glow.png",
       "priority": "high",
-      "width": 64,
-      "height": 49,
+      "width": 52,
+      "height": 48,
       "shift": [
         0.0,
-        0.439062
+        0.5
       ],
       "scale": 0.5,
       "draw_as_glow": true,
@@ -47,11 +47,11 @@
     "color": {
       "filename": "__industrial-reskin__/graphics/entity/boiler/boiler-east.png",
       "priority": "high",
-      "width": 133,
-      "height": 230,
+      "width": 131,
+      "height": 270,
       "shift": [
-        0.023438,
-        -0.06875
+        0.007812,
+        -0.375
       ],
       "scale": 0.5,
       "frame_count": 1,
@@ -61,10 +61,10 @@
       "filename": "__industrial-reskin__/graphics/entity/boiler/boiler-east-shadow.png",
       "priority": "high",
       "width": 255,
-      "height": 218,
+      "height": 222,
       "shift": [
         1.007812,
-        0.196875
+        0.234375
       ],
       "scale": 0.5,
       "draw_as_shadow": true,
@@ -74,11 +74,11 @@
     "glow": {
       "filename": "__industrial-reskin__/graphics/entity/boiler/boiler-east-glow.png",
       "priority": "high",
-      "width": 33,
-      "height": 60,
+      "width": 34,
+      "height": 52,
       "shift": [
-        -0.617188,
-        -0.084375
+        -0.453125,
+        0.21875
       ],
       "scale": 0.5,
       "draw_as_glow": true,
@@ -91,11 +91,11 @@
     "color": {
       "filename": "__industrial-reskin__/graphics/entity/boiler/boiler-south.png",
       "priority": "high",
-      "width": 203,
-      "height": 146,
+      "width": 196,
+      "height": 147,
       "shift": [
-        0.007812,
-        0.0875
+        0.0,
+        0.085938
       ],
       "scale": 0.5,
       "frame_count": 1,
@@ -104,11 +104,11 @@
     "shadow": {
       "filename": "__industrial-reskin__/graphics/entity/boiler/boiler-south-shadow.png",
       "priority": "high",
-      "width": 291,
-      "height": 162,
+      "width": 287,
+      "height": 160,
       "shift": [
-        0.726562,
-        0.259375
+        0.757812,
+        0.25
       ],
       "scale": 0.5,
       "draw_as_shadow": true,
@@ -118,11 +118,11 @@
     "glow": {
       "filename": "__industrial-reskin__/graphics/entity/boiler/boiler-south-glow.png",
       "priority": "high",
-      "width": 64,
-      "height": 12,
+      "width": 52,
+      "height": 19,
       "shift": [
         0.0,
-        -0.63125
+        -0.570312
       ],
       "scale": 0.5,
       "draw_as_glow": true,
@@ -135,11 +135,11 @@
     "color": {
       "filename": "__industrial-reskin__/graphics/entity/boiler/boiler-west.png",
       "priority": "high",
-      "width": 133,
+      "width": 131,
       "height": 221,
       "shift": [
-        -0.023438,
-        0.001562
+        -0.007812,
+        0.007812
       ],
       "scale": 0.5,
       "frame_count": 1,
@@ -149,10 +149,10 @@
       "filename": "__industrial-reskin__/graphics/entity/boiler/boiler-west-shadow.png",
       "priority": "high",
       "width": 192,
-      "height": 218,
+      "height": 222,
       "shift": [
-        0.46875,
-        0.196875
+        0.515625,
+        0.234375
       ],
       "scale": 0.5,
       "draw_as_shadow": true,
@@ -162,11 +162,11 @@
     "glow": {
       "filename": "__industrial-reskin__/graphics/entity/boiler/boiler-west-glow.png",
       "priority": "high",
-      "width": 33,
-      "height": 61,
+      "width": 34,
+      "height": 53,
       "shift": [
-        0.617188,
-        -0.076563
+        0.453125,
+        0.210938
       ],
       "scale": 0.5,
       "draw_as_glow": true,
@@ -177,38 +177,38 @@
   },
   "smoke": {
     "north": [
-      -1.0,
-      -1.4142
+      -1.12,
+      -1.8645
     ],
     "east": [
-      0.55,
-      -1.7324
+      0.62,
+      -2.3645
     ],
     "south": [
-      1.0,
-      -0.6364
+      1.12,
+      -0.6245
     ],
     "west": [
-      -0.55,
-      -0.3182
+      -0.62,
+      -0.1245
     ]
   },
   "fire_light": {
     "north": [
       0.0,
-      0.7425
+      0.9503
     ],
     "east": [
-      -0.55,
-      0.3536
+      -0.42,
+      0.693
     ],
     "south": [
-      -0.0,
-      -0.0354
+      0.0,
+      0.1103
     ],
     "west": [
-      0.55,
-      0.3536
+      0.42,
+      0.693
     ]
   },
   "icon": {
