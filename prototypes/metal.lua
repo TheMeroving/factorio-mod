@@ -347,6 +347,48 @@ entity("cargo-pod", "cargo-pod", function(e, s)
   end
 end)
 
+-- Robot: fogli ordinati per verso (16) e poi per frame. Il gioco anima solo la posa di lavoro:
+-- in volo e da fermo c'e un frame solo, con la girante sfocata dal movimento.
+local function robot(name, poses)
+  entity(name, name, function(e, s)
+    local function turn(part, speed)
+      local layers = {}
+      for _, l in ipairs({s[part].color, s[part].glow}) do
+        layers[#layers + 1] = still(l, {direction_count = 16, frame_count = l.frame_count / 16, line_length = l.line_length, animation_speed = speed})
+      end
+      return {layers = layers}
+    end
+    for field, part in pairs(poses) do
+      e[field] = turn(part, 0.5)
+      local l = s[part .. "_shadow"].shadow
+      e["shadow_" .. field] = still(l, {direction_count = 16, line_length = l.line_length, repeat_count = s[part].color.frame_count / 16})
+    end
+    -- abbattuto: gira su se stesso cadendo (un frame per verso), poi il relitto
+    local fall = data.raw["optimized-particle"][name .. "-dying-particle"]
+    if fall then
+      local l, sh = s.motion.color, s.motion_shadow.shadow
+      local near = {sh.shift[1] - 0.75, sh.shift[2] - 0.4}          -- come il gioco base: ombra piu vicina
+      fall.pictures, fall.shadows = {}, {}
+      for i, mode in ipairs({"forward", "backward"}) do
+        fall.pictures[i] = M.anim(l, {run_mode = mode})
+        fall.shadows[i] = M.anim(sh, {run_mode = mode, shift = near})
+      end
+    end
+    local wreck = data.raw.corpse[name .. "-remnants"]
+    if wreck then                                    -- ombra fusa sotto il corpo, come il relitto della capsula
+      wreck.animation = {}
+      for i = 1, 3 do
+        local w = s["wreck" .. i]
+        wreck.animation[i] = {layers = {still(w.shadow, {direction_count = 1, draw_as_shadow = false, tint = {0, 0, 0, 0.5}}),
+                                        still(w.color, {direction_count = 1, tint = {0.72, 0.69, 0.66}})}}
+      end
+      wreck.icon, wreck.icon_size = s.icon.filename, s.icon.size
+    end
+  end)
+end
+robot("logistic-robot", {idle = "idle", in_motion = "motion", idle_with_cargo = "idle_cargo", in_motion_with_cargo = "motion_cargo"})
+robot("construction-robot", {idle = "idle", in_motion = "motion", working = "working"})
+
 ---------------------------------------------------------------------------
 -- Lotto 3: circuiti, casse logistiche, nastri, inseritori, assemblatori
 ---------------------------------------------------------------------------

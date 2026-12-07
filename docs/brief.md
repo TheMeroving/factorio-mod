@@ -586,7 +586,7 @@ Pannello a sinistra per saltare da una zona all'altra. `showcase-check` usa la s
 scrive stati e scatti: in 25.200 tick (7 minuti di gioco) nessun errore, nessuna macchina senza corrente o
 materiali, 8 lanci, 10 giri per treno e tutti e tre i rami usati.
 
-**Non ridisegnati.** Automobile, carro armato, spidertron, robot, vagone d'artiglieria, binari
+**Non ridisegnati.** Automobile, carro armato, spidertron, robot da combattimento, vagone d'artiglieria, binari
 vecchi (`legacy-*`) e sopraelevati, resti dei binari distrutti. Sottostazione e cassa di ferro, fatte
 prima, ora sono più povere del resto. Memoria: i fogli dei treni pesano 92 MB su 134 MB di `graphics/`,
 da misurare nella Fase 5.
@@ -636,6 +636,19 @@ Sprite da `tools/blender/metal_lotto6.py` (`rocket-silo-rocket`, `cargo-pod`), c
   `pad-check` (due arrivi, x sempre 0,750, carico consegnato, ante che si chiudono a capsula sparita).
 - **Limiti**: di notte la lampada nord della piazzola traspare debole dietro la capsula. Non provati: discesa vera
   senza piazzola (la capsula a terra e creata dallo scenario), arrivi contemporanei e Space Age.
+
+### Lotto 7: robot logistico e di costruzione (2026-12-07)
+Proposta **B** "turbina singola" fra le tre di `tools/blender/proposals/robot.py` (A quadricottero, C bimotore; tavole con
+`robot_tavola.py`). Sprite da `tools/blender/metal_lotto7.py`, collegati in `prototypes/metal.lua` (`robot`).
+
+- **Forme**: logistico = disco con quattro griffe, aperte da vuoto e chiuse col carico (spia verde o bianca); costruzione =
+  cilindro con fascia gialla, saldatore e pinza. 16 versi, ombre a terra, luci visibili di notte, icone.
+- **Girante**: il gioco anima solo `working`; `idle` e `in_motion` restano sul primo frame (misurato confrontando gli
+  scatti col foglio). Per questo in volo le pale sono un solo frame sfocato dal movimento.
+- **Abbattuti**: cadono girando con i nostri sprite, poi tre relitti per tipo. Esplosione e schegge restano del gioco.
+- **Verificato** con `robot-check`, giorno e notte: consegne, 20 muri costruiti, riparazioni (la punta del saldatore cade
+  sulle scintille del gioco), 6 abbattuti e 6 relitti, nessun errore.
+- **Non provati**: riflesso sull'acqua (del gioco), reti con migliaia di robot, Space Age.
 
 ### Icone (2026-12-01)
 `tools/blender/icon.py` rende l'entità a 256 px con la stessa vista del gioco, inquadrata
