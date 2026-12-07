@@ -179,21 +179,6 @@ local function sprites(name)
 end
 
 do
-  local s = sprites("assembling-machine-1")
-  local am = data.raw["assembling-machine"]["assembling-machine-1"]
-  -- Stesso ritmo del vanilla (64 frame a velocita 1): un ciclo ogni 128 tick alla
-  -- velocita della macchina 1, qualunque sia il numero di frame generati.
-  local speed = s.color.frame_count / 64
-  s.color.animation_speed = speed
-  s.shadow.animation_speed = speed
-  am.graphics_set.animation = {layers = {s.color, s.shadow}}
-  am.graphics_set.working_visualisations = {
-    {fadeout = true, animation = s.glow},
-  }
-  log(log_prefix .. "grafica nuova: assembling-machine-1")
-end
-
-do
   local s = sprites("stone-furnace")
   local furnace = data.raw["furnace"]["stone-furnace"]
   -- Corpo statico; fiamma (16 frame) e luce sul terreno solo mentre lavora,
@@ -210,76 +195,6 @@ do
     smoke.position = {0.42, -1.22}
   end
   log(log_prefix .. "grafica nuova: stone-furnace")
-end
-
-do
-  local s = sprites("inserter")
-  local ins = data.raw["inserter"]["inserter"]
-  -- I pezzi dell'inserter sono Sprite semplici, non animazioni: si tengono solo i
-  -- campi validi. La base e un foglio a 4 direzioni (nord, est, sud, ovest).
-  local function sprite(l, extra)
-    local out = {filename = l.filename, priority = l.priority, width = l.width,
-                 height = l.height, shift = l.shift, scale = l.scale,
-                 draw_as_shadow = l.draw_as_shadow}
-    for k, v in pairs(extra or {}) do out[k] = v end
-    return out
-  end
-  ins.platform_picture = {sheets = {
-    sprite(s.platform.color, {frames = 4}),
-    sprite(s.platform.shadow, {frames = 4}),
-  }}
-  ins.hand_base_picture = sprite(s.hand_base.color)
-  ins.hand_open_picture = sprite(s.hand_open.color)
-  ins.hand_closed_picture = sprite(s.hand_closed.color)
-  ins.hand_base_shadow = sprite(s.hand_base.shadow)
-  ins.hand_open_shadow = sprite(s.hand_open.shadow)
-  ins.hand_closed_shadow = sprite(s.hand_closed.shadow)
-  log(log_prefix .. "grafica nuova: inserter")
-end
-
-do
-  local s = sprites("transport-belt")
-  local belt = data.raw["transport-belt"]["transport-belt"]
-  -- Solo il foglio del nastro (20 varianti x 16 frame); il lettore di circuito resta
-  -- vanilla. Nastri sotterranei e splitter hanno un loro set e restano vanilla.
-  belt.belt_animation_set.animation_set = s.belt
-  log(log_prefix .. "grafica nuova: transport-belt")
-end
-
-do
-  -- Nastro sotterraneo: il nastro e gia il nostro (stesso set di animazione del
-  -- transport-belt); qui il cofano del tunnel. Righe del foglio: uscita, ingresso,
-  -- uscita e ingresso con carico laterale; colonne N, E, S, O.
-  local s = sprites("underground-belt")
-  local ug = data.raw["underground-belt"]["underground-belt"]
-  local function row(i)
-    return {sheets = {
-      {filename = s.color.filename, priority = "extra-high", width = s.color.size,
-       height = s.color.size, y = i * s.color.size, scale = s.color.scale},
-      {filename = s.shadow.filename, priority = "extra-high", width = s.shadow.size,
-       height = s.shadow.size, y = i * s.shadow.size, scale = s.shadow.scale, draw_as_shadow = true},
-    }}
-  end
-  ug.structure.direction_out = row(0)
-  ug.structure.direction_in = row(1)
-  ug.structure.direction_out_side_loading = row(2)
-  ug.structure.direction_in_side_loading = row(3)
-  ug.structure.back_patch = nil
-  ug.structure.front_patch = nil
-  log(log_prefix .. "grafica nuova: underground-belt")
-end
-
-do
-  -- Splitter: il nastro e gia il nostro; qui la struttura animata (32 frame per
-  -- direzione, rulli che girano col nastro) con l'ombra statica ripetuta.
-  local s = sprites("splitter")
-  local sp = data.raw["splitter"]["splitter"]
-  local empty = {filename = "__core__/graphics/empty.png", priority = "extra-high", width = 1, height = 1}
-  for _, dir in pairs({"north", "east", "south", "west"}) do
-    sp.structure[dir] = {layers = {s[dir].color, s[dir].shadow}}
-    sp.structure_patch[dir] = empty
-  end
-  log(log_prefix .. "grafica nuova: splitter")
 end
 
 do
@@ -482,12 +397,7 @@ local function set_icon(proto, icon)
 end
 
 for _, entry in pairs({
-  {"assembling-machine-1", "assembling-machine"},
   {"stone-furnace", "furnace"},
-  {"inserter", "inserter"},
-  {"transport-belt", "transport-belt"},
-  {"underground-belt", "underground-belt"},
-  {"splitter", "splitter"},
   {"wooden-chest", "container"},
   {"iron-chest", "container"},
   {"steel-chest", "container"},
@@ -507,7 +417,7 @@ for _, entry in pairs({
   set_icon(data.raw["item"][name], icon)
   set_icon(data.raw[entity_type][name], icon)
 end
-log(log_prefix .. "icone nuove: assembling-machine-1, stone-furnace, inserter, transport-belt")
+log(log_prefix .. "icone nuove delle entita di questa sezione")
 
 ---------------------------------------------------------------------------
 -- 6. Icone delle schede del menu (item-group, 128x128), generate da
@@ -568,3 +478,8 @@ do
   u.wire_shadow.filename = "__industrial-reskin__/graphics/wire/wire-shadow.png"
   u.wire_shadow.height = wire.height
 end
+
+---------------------------------------------------------------------------
+-- 8. Entita in metallo scelte a lotti (prototypes/metal.lua).
+---------------------------------------------------------------------------
+require("prototypes/metal")

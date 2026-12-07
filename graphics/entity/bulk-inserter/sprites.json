@@ -1,0 +1,122 @@
+{
+  "platform": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/bulk-inserter/bulk-inserter-platform.png",
+      "priority": "high",
+      "width": 69,
+      "height": 56,
+      "shift": [
+        0.0,
+        0.140625
+      ],
+      "scale": 0.5,
+      "frame_count": 4,
+      "line_length": 4
+    },
+    "shadow": {
+      "filename": "__industrial-reskin__/graphics/entity/bulk-inserter/bulk-inserter-platform-shadow.png",
+      "priority": "high",
+      "width": 78,
+      "height": 49,
+      "shift": [
+        0.101562,
+        0.210938
+      ],
+      "scale": 0.5,
+      "draw_as_shadow": true,
+      "frame_count": 4,
+      "line_length": 4
+    }
+  },
+  "hand_base": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/bulk-inserter/bulk-inserter-hand_base.png",
+      "priority": "high",
+      "width": 56,
+      "height": 136,
+      "shift": [
+        0.0,
+        0.0
+      ],
+      "scale": 0.25,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "shadow": {
+      "filename": "__industrial-reskin__/graphics/entity/bulk-inserter/bulk-inserter-hand_base-shadow.png",
+      "priority": "high",
+      "width": 56,
+      "height": 136,
+      "shift": [
+        0.0,
+        0.0
+      ],
+      "scale": 0.25,
+      "draw_as_shadow": true,
+      "frame_count": 1,
+      "line_length": 1
+    }
+  },
+  "hand_open": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/bulk-inserter/bulk-inserter-hand_open.png",
+      "priority": "high",
+      "width": 130,
+      "height": 164,
+      "shift": [
+        0.0,
+        0.0
+      ],
+      "scale": 0.25,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "shadow": {
+      "filename": "__industrial-reskin__/graphics/entity/bulk-inserter/bulk-inserter-hand_open-shadow.png",
+      "priority": "high",
+      "width": 130,
+      "height": 164,
+      "shift": [
+        0.0,
+        0.0
+      ],
+      "scale": 0.25,
+      "draw_as_shadow": true,
+      "frame_count": 1,
+      "line_length": 1
+    }
+  },
+  "hand_closed": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/bulk-inserter/bulk-inserter-hand_closed.png",
+      "priority": "high",
+      "width": 130,
+      "height": 164,
+      "shift": [
+        0.0,
+        0.0
+      ],
+      "scale": 0.25,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "shadow": {
+      "filename": "__industrial-reskin__/graphics/entity/bulk-inserter/bulk-inserter-hand_closed-shadow.png",
+      "priority": "high",
+      "width": 130,
+      "height": 164,
+      "shift": [
+        0.0,
+        0.0
+      ],
+      "scale": 0.25,
+      "draw_as_shadow": true,
+      "frame_count": 1,
+      "line_length": 1
+    }
+  },
+  "icon": {
+    "filename": "__industrial-reskin__/graphics/icons/bulk-inserter.png",
+    "size": 64
+  }
+}

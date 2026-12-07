@@ -1,0 +1,104 @@
+{
+  "body": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/power-switch/power-switch-body.png",
+      "priority": "high",
+      "width": 130,
+      "height": 152,
+      "shift": [
+        0.0,
+        -0.18125
+      ],
+      "scale": 0.5,
+      "frame_count": 1,
+      "line_length": 1
+    },
+    "shadow": {
+      "filename": "__industrial-reskin__/graphics/entity/power-switch/power-switch-body-shadow.png",
+      "priority": "high",
+      "width": 213,
+      "height": 134,
+      "shift": [
+        0.679688,
+        0.0375
+      ],
+      "scale": 0.5,
+      "draw_as_shadow": true,
+      "frame_count": 1,
+      "line_length": 1
+    }
+  },
+  "body_anim": {
+    "color": {
+      "filename": "__industrial-reskin__/graphics/entity/power-switch/power-switch-body_anim.png",
+      "priority": "high",
+      "width": 50,
+      "height": 77,
+      "shift": [
+        0.0,
+        -0.767187
+      ],
+      "scale": 0.5,
+      "frame_count": 6,
+      "line_length": 6
+    }
+  },
+  "led_on": {
+    "glow": {
+      "filename": "__industrial-reskin__/graphics/entity/power-switch/power-switch-led_on-glow.png",
+      "priority": "high",
+      "width": 17,
+      "height": 17,
+      "shift": [
+        0.601562,
+        0.514063
+      ],
+      "scale": 0.5,
+      "draw_as_glow": true,
+      "blend_mode": "additive",
+      "frame_count": 1,
+      "line_length": 1
+    }
+  },
+  "led_off": {
+    "glow": {
+      "filename": "__industrial-reskin__/graphics/entity/power-switch/power-switch-led_off-glow.png",
+      "priority": "high",
+      "width": 17,
+      "height": 17,
+      "shift": [
+        0.601562,
+        0.514063
+      ],
+      "scale": 0.5,
+      "draw_as_glow": true,
+      "blend_mode": "additive",
+      "frame_count": 1,
+      "line_length": 1
+    }
+  },
+  "copper": [
+    [
+      -0.84,
+      -0.99
+    ],
+    [
+      0.84,
+      -0.99
+    ]
+  ],
+  "circuit": [
+    [
+      -0.69,
+      0.335
+    ],
+    [
+      -0.51,
+      0.335
+    ]
+  ],
+  "icon": {
+    "filename": "__industrial-reskin__/graphics/icons/power-switch.png",
+    "size": 64
+  }
+}

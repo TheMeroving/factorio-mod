@@ -7,7 +7,7 @@ import sys
 import bpy
 from mathutils import Vector
 
-sys.path.insert(0, "/Users/meroving/src/factorio-mod/tools/blender")
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import camera_rig  # noqa: E402
 import electric_common as ec  # noqa: E402
 import passes  # noqa: E402

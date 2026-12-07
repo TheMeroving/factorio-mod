@@ -412,7 +412,7 @@ def pad_base(root, m):
 def letter_h(n, x, y, z, s, mat, root):
     for q in (-1, 1):
         ec.box(f"{n}{q}", (0.2 * s, 1.3 * s, 0.02), (x + q * 0.4 * s, y, z), mat, root, 0)
-    ec.box(n + "b", (0.7 * s, 0.22 * s, 0.02), (x, y, z), mat, root, 0)
+    ec.box(n + "b", (0.6 * s, 0.22 * s, 0.02), (x, y, z), mat, root, 0)
 
 
 def crate(n, x, y, z, m, root, mat, s=0.6):

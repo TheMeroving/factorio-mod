@@ -54,7 +54,7 @@ def _is_glow_only(obj):
 
 def _entity_objects(exclude):
     return [o for o in bpy.context.scene.objects
-            if o.type == "MESH" and o not in exclude]
+            if o.type in ("MESH", "CURVE", "FONT") and o not in exclude]
 
 
 def _ground():

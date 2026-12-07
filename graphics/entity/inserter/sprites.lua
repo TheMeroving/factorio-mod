@@ -4,9 +4,9 @@ return {
     color = {
       filename = "__industrial-reskin__/graphics/entity/inserter/inserter-platform.png",
       priority = "high",
-      width = 63,
-      height = 48,
-      shift = {0.004687, 0.171875},
+      width = 69,
+      height = 56,
+      shift = {0.0, 0.140625},
       scale = 0.5,
       frame_count = 4,
       line_length = 4,
@@ -14,9 +14,9 @@ return {
     shadow = {
       filename = "__industrial-reskin__/graphics/entity/inserter/inserter-platform-shadow.png",
       priority = "high",
-      width = 64,
-      height = 45,
-      shift = {0.04375, 0.210938},
+      width = 78,
+      height = 49,
+      shift = {0.101562, 0.210938},
       scale = 0.5,
       draw_as_shadow = true,
       frame_count = 4,
@@ -27,7 +27,7 @@ return {
     color = {
       filename = "__industrial-reskin__/graphics/entity/inserter/inserter-hand_base.png",
       priority = "high",
-      width = 44,
+      width = 48,
       height = 136,
       shift = {0.0, 0.0},
       scale = 0.25,
@@ -37,7 +37,7 @@ return {
     shadow = {
       filename = "__industrial-reskin__/graphics/entity/inserter/inserter-hand_base-shadow.png",
       priority = "high",
-      width = 44,
+      width = 48,
       height = 136,
       shift = {0.0, 0.0},
       scale = 0.25,
@@ -50,7 +50,7 @@ return {
     color = {
       filename = "__industrial-reskin__/graphics/entity/inserter/inserter-hand_open.png",
       priority = "high",
-      width = 84,
+      width = 88,
       height = 164,
       shift = {0.0, 0.0},
       scale = 0.25,
@@ -60,7 +60,7 @@ return {
     shadow = {
       filename = "__industrial-reskin__/graphics/entity/inserter/inserter-hand_open-shadow.png",
       priority = "high",
-      width = 84,
+      width = 88,
       height = 164,
       shift = {0.0, 0.0},
       scale = 0.25,
@@ -73,7 +73,7 @@ return {
     color = {
       filename = "__industrial-reskin__/graphics/entity/inserter/inserter-hand_closed.png",
       priority = "high",
-      width = 84,
+      width = 88,
       height = 164,
       shift = {0.0, 0.0},
       scale = 0.25,
@@ -83,7 +83,7 @@ return {
     shadow = {
       filename = "__industrial-reskin__/graphics/entity/inserter/inserter-hand_closed-shadow.png",
       priority = "high",
-      width = 84,
+      width = 88,
       height = 164,
       shift = {0.0, 0.0},
       scale = 0.25,
