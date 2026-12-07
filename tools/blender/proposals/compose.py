@@ -137,6 +137,12 @@ def van_stop():
     return it + [([dict(l, **({"_tint": (0.95, 0.1, 0.05)} if l.get("apply_runtime_tint") else {}))], 0, 0) for l in L]
 
 
+def van_rocket():
+    g = {x["index"]: x.get("sprite") for x in DUMP["cargo-pod"]["cargo-pod"]["procession_graphic_catalogue"]}
+    rk = dict(layers_of(DUMP["rocket-silo-rocket"]["rocket-silo-rocket"]["rocket_sprite"])[0], shift=[0, 0])
+    return [([rk], -1.6, 0.3), ([g[0]], 2.5, -2.2), ([g[4]], 2.5, 2.8)]
+
+
 def prow(name, img):
     i = ROWS.index(name)
     return img.crop((0, i * 128, 128, i * 128 + 128))
@@ -278,6 +284,7 @@ def sheet(out, entity, size, vanilla_paths=(), conns=(), extra_shadow_first=True
 
 
 SHEETS = {
+    "rocket": dict(size=(8.6, 13), items=van_rocket),
     "solar-panel": dict(size=(5, 5), vanilla_paths=[["solar-panel", "solar-panel", "picture"]],
                         short={"A": "file inclinate", "B": "inseguitore", "C": "piastra raffreddata"}),
     "accumulator": dict(size=(4, 4.5), vanilla_paths=[["accumulator", "accumulator", "chargable_graphics", "picture"]],

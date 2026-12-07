@@ -305,6 +305,47 @@ entity("cargo-landing-pad", "cargo-landing-pad", function(e, s)
   end
 end)
 
+-- Razzo in partenza: la capsula e disegnata dentro, nel punto dove il gioco aggancia la sua entita.
+entity("rocket-silo-rocket", "rocket-silo-rocket", function(e, s)
+  e.rocket_sprite = {layers = {still(s.body.color, {dice_y = 4}), still(s.hot.color, {dice_y = 4, draw_as_glow = true, blend_mode = "additive"})}}
+  e.rocket_shadow_sprite = still(s.ground.shadow)
+  e.rocket_flame_animation = M.anim(s.flame.color, {draw_as_glow = true, blend_mode = "additive", animation_speed = 0.5})
+end)
+
+-- Capsula: stessi indici e numeri di frame del gioco base, perche li usano le sequenze di volo.
+entity("cargo-pod", "cargo-pod", function(e, s)
+  local add = {blend_mode = "additive", draw_as_glow = true}        -- riflesso del getto e spia, visibili di notte
+  local jet = {blend_mode = "additive", draw_as_glow = true, animation_speed = 0.5, flags = {"group=procession", "linear-minification", "linear-magnification"}}
+  local new = {
+    [0] = {sprite = still(s.closed.color)}, [2] = {sprite = still(s.closed_hot.color, add)},
+    [6] = {sprite = still(s.ground.shadow)},
+    [9] = {animation = M.anim(s.opening.color)}, [10] = {animation = M.anim(s.opening_hot.color, add)},
+    [13] = {animation = M.anim(s.landing.color)}, [14] = {animation = M.anim(s.landing_hot.color, add)},
+    [200] = {animation = M.anim(s.jet.color, jet)}, [201] = {animation = M.anim(s.ignition.color, jet)},
+  }
+  -- aperta e ferma: primo frame dell'atterraggio
+  new[4], new[5] = {sprite = still(s.landing.color)}, {sprite = still(s.landing_hot.color, add)}
+  for _, g in pairs(e.procession_graphic_catalogue) do
+    local n = new[g.index]
+    if n then g.sprite, g.animation = n.sprite, n.animation end
+  end
+  local page = data.raw.sprite["cargo-pod-factoriopedia"]
+  if page then
+    page.layers, page.filename, page.width, page.height, page.shift, page.scale = {still(s.closed.color)}, nil, nil, nil, nil, nil
+  end
+  -- posata a terra quando non c'e una piazzola, smontata e relitto
+  local box = data.raw["temporary-container"]["cargo-pod-container"]
+  if box then
+    box.picture = {layers = {still(s.landed.color), still(s.landed.shadow)}}
+    box.icon, box.icon_size, box.icons = s.icon.filename, s.icon.size, nil
+  end
+  local fall = data.raw.explosion["cargo-pod-container-explosion"]
+  if fall then fall.animations = {layers = {M.anim(s.fall.shadow, {animation_speed = 0.5}), M.anim(s.fall.color, {animation_speed = 0.5})}} end
+  local wreck = data.raw.corpse["cargo-pod-container-remnants"]
+  if wreck then                                      -- i relitti stanno sotto lo strato delle ombre: ombra fusa, prima del corpo
+    wreck.animation = {layers = {still(s.wreck.shadow, {direction_count = 1, draw_as_shadow = false, tint = {0, 0, 0, 0.5}}), still(s.wreck.color, {direction_count = 1})}}
+  end
+end)
 
 ---------------------------------------------------------------------------
 -- Lotto 3: circuiti, casse logistiche, nastri, inseritori, assemblatori

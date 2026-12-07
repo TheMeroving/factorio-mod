@@ -586,10 +586,56 @@ Pannello a sinistra per saltare da una zona all'altra. `showcase-check` usa la s
 scrive stati e scatti: in 25.200 tick (7 minuti di gioco) nessun errore, nessuna macchina senza corrente o
 materiali, 8 lanci, 10 giri per treno e tutti e tre i rami usati.
 
-**Non ridisegnati.** Automobile, carro armato, spidertron, robot, razzo, vagone d'artiglieria, binari
+**Non ridisegnati.** Automobile, carro armato, spidertron, robot, vagone d'artiglieria, binari
 vecchi (`legacy-*`) e sopraelevati, resti dei binari distrutti. Sottostazione e cassa di ferro, fatte
 prima, ora sono più povere del resto. Memoria: i fogli dei treni pesano 92 MB su 134 MB di `graphics/`,
 da misurare nella Fase 5.
+
+### Lotto 5: entità dei primi lotti rifatte in metallo (2026-12-07)
+Chiesto dall'utente: sottostazione, cassa di ferro e trivella erano rimaste allo stile
+precedente alla regola su materiali e densità. Rifatte tutte quelle nella stessa condizione,
+mantenendo le forme già scelte: quattro pali (sottostazione compresa), casse di legno, ferro,
+acciaio e infinita, magazzino, trivella elettrica e a combustibile (anche specchiata), fornace di
+pietra, caldaia, motore a vapore, pompa d'acqua, serbatoio, tubi, tubi sotterranei e coperture.
+- Modelli in `tools/blender/metal_lotto5.py`; tubi nei loro script con `pipe_common.metal()`.
+  I vecchi script omonimi in `tools/blender/entities/` non sono più usati dalla build.
+- Casse ancora distinte per tono: alluminio chiaro, ferro medio, blindata scura, azzurra.
+- Trivelle, motore e pompa: corpo fermo più toppa animata (`moving` in `data-final-fixes.lua`);
+  spie e brace delle trivelle accese solo al lavoro. Tolto il riflesso vanilla della pompa,
+  che lasciava macchie nere nell'acqua.
+- **Verificato in gioco** (`tests/scenario/rebuilt-check`, giorno e notte): tutti i versi in
+  funzione, tubi allineati alle prese, uscita delle trivelle, fili di rame, rosso e verde sugli
+  isolatori, fumo sui camini, livello nel serbatoio, movimento misurato fra scatti. Vetrina
+  intera: 25.200 tick senza errori. Non misurate le prestazioni a schermo.
+- Ancora vanilla, solo da editor: tubo infinito e interfaccia elettrica.
+
+### Piazzola di atterraggio: portello sul pozzo (2026-12-07)
+- Segnalato dall'utente: capsula fuori centro e sparizione irreale sulla superficie chiusa. Causa: i 30 punti
+  di arrivo erano sparsi attorno alla H e la capsula veniva tagliata sul ponte.
+- Ora il disco con la H è un portello a due ante (`landing_pad` in `tools/blender/metal_lotto2.py`): ante e pozzo
+  sotto la capsula (`hatch`), labbro anteriore del ponte sopra (`lip`). Tutti gli arrivi cadono nel centro
+  calcolato dal modello (`hatch_centre`); più capsule insieme si sovrappongono.
+- Il gioco chiude il portello mentre la capsula scende: le ante si muovono solo nel 42% dell'animazione, a capsula
+  già sparita. `hatch_opening_ticks` passa da 80 a 140: la consegna finisce circa un secondo dopo il gioco base.
+- Verificato in gioco con `tests/scenario/pad-check` (uno scatto ogni 4 tick, giorno e notte): x della capsula
+  sempre 0,750 come la H, ante chiuse dopo la sparizione, carico ricevuto a ogni lancio. Non provati più arrivi insieme.
+- Razzo e capsula: scelta la proposta B, sezione seguente.
+
+### Lotto 6: razzo e capsula (2026-12-07)
+Proposta **B** "nucleo e quattro booster" fra le tre di `tools/blender/proposals/razzi.py` (A monostadio, C traliccio).
+Sprite da `tools/blender/metal_lotto6.py` (`rocket-silo-rocket`, `cargo-pod`), collegati in `prototypes/metal.lua`.
+
+- **Razzo**: modello ingrandito 1,12 per gli ingombri del gioco base; la capsula e disegnata dentro, nel punto di
+  `cargo_attachment_offset` (0, -1,98). Strati: corpo, riflesso del getto e luci di posizione (`draw_as_glow`), cinque
+  fiamme in 8 frame calcolate dallo script e mascherate dalla sagoma del razzo, ombra orizzontale come il gioco base.
+  Fumo e bagliore attorno agli ugelli restano quelli del gioco.
+- **Capsula**: stessi indici e numeri di frame di `procession_graphic_catalogue` (34 apertura, 13 atterraggio, 10 getto).
+  I pannelli si ripiegano in due sul fusto; senza piazzola escono quattro zampe. Nuovi anche la capsula posata
+  (`cargo-pod-container`), la caduta quando si smonta, il relitto e l'icona.
+- **Verificato** con `rocket-check` (salita, accensione e partenza, giorno e notte; capsula a terra, caduta, relitto) e
+  `pad-check` (due arrivi, x sempre 0,750, carico consegnato, ante che si chiudono a capsula sparita).
+- **Limiti**: di notte la lampada nord della piazzola traspare debole dietro la capsula. Non provati: discesa vera
+  senza piazzola (la capsula a terra e creata dallo scenario), arrivi contemporanei e Space Age.
 
 ### Icone (2026-12-01)
 `tools/blender/icon.py` rende l'entità a 256 px con la stessa vista del gioco, inquadrata
