@@ -499,3 +499,8 @@ end
 -- 8. Entita in metallo scelte a lotti (prototypes/metal.lua).
 ---------------------------------------------------------------------------
 require("prototypes/metal")
+
+---------------------------------------------------------------------------
+-- 9. Terreno naturale, acqua e decorazioni (prototypes/terrain.lua).
+---------------------------------------------------------------------------
+require("prototypes/terrain")

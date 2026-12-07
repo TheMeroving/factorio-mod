@@ -586,10 +586,14 @@ Pannello a sinistra per saltare da una zona all'altra. `showcase-check` usa la s
 scrive stati e scatti: in 25.200 tick (7 minuti di gioco) nessun errore, nessuna macchina senza corrente o
 materiali, 8 lanci, 10 giri per treno e tutti e tre i rami usati.
 
-**Non ridisegnati.** Automobile, carro armato, spidertron, robot da combattimento, vagone d'artiglieria, binari
-vecchi (`legacy-*`) e sopraelevati, resti dei binari distrutti. Sottostazione e cassa di ferro, fatte
-prima, ora sono più povere del resto. Memoria: i fogli dei treni pesano 92 MB su 134 MB di `graphics/`,
-da misurare nella Fase 5.
+**Fuori dal progetto (deciso dall'utente il 2026-12-07).** Niente grafica per ciò che serve al personaggio (si gioca in
+god mode: automobile, carro armato, spidertron) né per il combattimento (torrette, mura, mine, robot da combattimento,
+vagone d'artiglieria).
+
+**Ancora del gioco base (controllato sul dump il 2026-12-07).** Le altre strutture costruibili in partita sono tutte nostre.
+Restano pavimentazioni (pietra, cemento, cemento raffinato e versioni a strisce), connettori dei circuiti e lettore dei
+nastri, resti delle strutture distrutte, binari vecchi (`legacy-*`) e oggetti solo da editor. Memoria: i fogli dei treni
+pesano 92 MB su 134 MB di `graphics/`, da misurare nella Fase 5.
 
 ### Lotto 5: entità dei primi lotti rifatte in metallo (2026-12-07)
 Chiesto dall'utente: sottostazione, cassa di ferro e trivella erano rimaste allo stile
@@ -650,6 +654,22 @@ Proposta **B** "turbina singola" fra le tre di `tools/blender/proposals/robot.py
   sulle scintille del gioco), 6 abbattuti e 6 relitti, nessun errore.
 - **Non provati**: riflesso sull'acqua (del gioco), reti con migliaia di robot, Space Age.
 
+### Terreno naturale (2026-12-07)
+Tre proposte provate in gioco sulla stessa mappa (`proposals/terreno.py`): A sobrio, B rigoglioso, C minerale. Scelta: **A**.
+
+- **Texture** (`tools/blender/terrain.py`, circa 2,5 minuti per tutte): i 19 terreni naturali e la discarica hanno ciascuno un
+  riquadro continuo di 16x16 tile (1024 px) con fili d'erba, sassi, crepe e increspature modellati, stessa camera e stesso sole
+  delle strutture. Il colore medio di ogni terreno è nella tabella `TERRENI`. In tutto 35 MB.
+- **Prototipi** (`prototypes/terrain.lua`): `material_background` con `count = 1` e `material_texture_width/height_in_tiles = 16`.
+  Le maschere dei bordi sono quelle del gioco, per riferimento. Cambiano anche il colore sulla mappa e quello dell'acqua
+  (`effect_color`). Cespugli secchi, chiazze di sabbia e fango e rocce restano sprite del gioco, intonati con `tint`, che può
+  solo scurire un canale: togliere più arancione alle rocce le rende troppo scure.
+- **Verificato** con `terrain-check` (mappa a seme fisso 4242): dump senza errori, tutti i 19 terreni sostituiti, differenza
+  al bordo del riquadro pari a quella interna (0,94-1,14), riva, discarica nel lago, pavimentazioni accanto al suolo, i cinque
+  minerali solidi leggibili su sei terreni.
+- **Non verificato:** vista notturna, petrolio greggio sui nuovi suoli, memoria e frame time (Fase 5), Space Age.
+- **Ancora del gioco:** alberi, cespugli, rocce, minerali, bordo marrone della riva.
+
 ### Icone (2026-12-01)
 `tools/blender/icon.py` rende l'entità a 256 px con la stessa vista del gioco, inquadrata
 sui vertici del modello e con le parti emissive accese (compresa la fiamma); `build_sheet.py`
@@ -692,7 +712,7 @@ finestra si chiude da sola. Regola proposta, da verificare in gioco caso per cas
 
 ## Fasi successive (non ora)
 - Restyling della UI tramite `gui-style` e schermata dei tier personalizzata.
-- Altre entità: elettricità, logistica, terreno, alberi.
+- Pavimentazioni, alberi, rocce e minerali.
 - Meccaniche alla Captain of Industry via script (colonia, lavoratori, manutenzione),
   eseguite a intervalli lenti e a lotti per non pesare sulle prestazioni.
 
