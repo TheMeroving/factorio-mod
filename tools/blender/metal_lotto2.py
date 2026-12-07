@@ -215,6 +215,101 @@ def silo_after(rig, root, m, d, parts, extra):
     extra["hole_r"] = r
 
 
+# ---------------------------------------------------------------- piazzola: portello a due ante sopra il pozzo
+PAD_X, PAD_R, PAD_T = 0.75, 1.42, 0.815           # centro x, raggio del pozzo, quota del ponte
+
+
+def half_disc(name, q, r, h, z, mat, par, x0=0.012, v=40):
+    """Mezzo disco (q = -1 sinistra, 1 destra) con il taglio lungo y; origine nel centro del pozzo."""
+    pts = [(x0, -r)] + [(max(x0, math.cos(a) * r), math.sin(a) * r) for a in (PI * (k / v - 0.5) for k in range(1, v))] + [(x0, r)]
+    pts = [(q * x, y) for x, y in pts][::q]
+    n = len(pts)
+    vs = [(x, y, z) for x, y in pts] + [(x, y, z + h) for x, y in pts]
+    fs = [tuple(range(n - 1, -1, -1)), tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
+    return G["mesh_obj"](name, vs, fs, mat, par)
+
+
+def landing_pad(root, m, d):
+    G["pd_a"](root, m)
+    _, c, _ = span(8)
+    x, y, R, zt = PAD_X, c + 1.5, PAD_R, PAD_T
+    for o in mr.objs(r"(pl|p1|H.*)$"):              # ponte pieno e H dipinta: rifatti con il foro
+        bpy.data.objects.remove(o, do_unlink=True)
+    r, z = 2.75, 0.75
+    lathe("pl", [(R, 0), (r - 0.4, 0), (r - 0.15, z - 0.2), (r, z - 0.15), (r, z), (R, z)], (x, y, 0.06), m["satin"], root, 96, closed=True)
+    tube_wall("p1", (x, y, zt - 0.02), R, r - 0.03, 0.04, m["deck"], root, v=96)
+    tube_wall("hr", (x, y, zt), R, R + 0.07, 0.05, m["alu"], root, v=96)
+    for q in (-1, 1):
+        e = bpy.data.objects.new(f"dr_e{q}", None)
+        bpy.context.collection.objects.link(e)
+        e.parent, e.location = root, (x, y, 0)
+        n, zd = f"hd{'l' if q < 0 else 'r'}", zt - 0.07
+        half_disc(n, q, R - 0.01, 0.06, zd - 0.06, m["satin"], e)
+        top = zd + 0.005
+        for k in range(5):                           # nervature e piastre dell'anta
+            yy = -0.98 + k * 0.49
+            w = math.sqrt(max(0.01, (R - 0.08) ** 2 - (abs(yy) + 0.2) ** 2)) - 0.14
+            if w > 0.1:
+                ec.box(f"{n}p{k}", (w, 0.42, 0.02), (q * (0.12 + w / 2), yy, top), m["deck"] if k % 2 else m["iron"], e, 0.008)
+        ec.box(n + "s", (0.07, 2 * R - 0.12, 0.03), (q * 0.055, 0, top), m["plain"], e, 0.005)
+        h = [(0.012, -0.12), (0.39, -0.12), (0.39, -0.72), (0.61, -0.72), (0.61, 0.72), (0.39, 0.72), (0.39, 0.12), (0.012, 0.12)]
+        h, zh = [(q * u, v) for u, v in h][::q], top + 0.03           # mezza H in un pezzo solo
+        G["mesh_obj"](n + "H", [(u, v, zh) for u, v in h], [(0, 1, 6, 7), (1, 2, 3, 4, 5, 6)], m["white"], e)
+        for k in range(9):
+            a = PI * ((k + 0.5) / 9 - 0.5)
+            ring(f"{n}b{k}", (q * math.cos(a) * (R - 0.1), math.sin(a) * (R - 0.1), top), 0.03, 0.03, m["alu"], e, v=8)
+    # pozzo: visibile solo nelle passate del portello
+    lathe("hl_w", [(R + 0.04, -4.2), (R + 0.04, zt - 0.14)], (x, y, 0), m["satin"], root, 96)
+    ring("hl_f", (x, y, -4.15), R + 0.04, 0.06, m["black"], root, v=96)
+    for k in range(5):
+        torus(f"hl_t{k}", R, 0.05, (x, y, 0.35 - k * 0.7), m["plain"] if k % 2 else m["satin"], root)
+    for k in range(16):
+        px, py, a = seg(k, 16, R, x, y)
+        ec.box(f"hl_r{k}", (0.1, 0.14, 4.6), (px, py, -1.75), m["satin"], root, 0.015, rotation=(0, 0, a))
+        for j in range(3):
+            qx, qy, b = seg(k + 0.5, 16, R + 0.01, x, y)
+            if abs(qx - x) < 0.5:                    # dietro la capsula: di notte la luce la attraverserebbe
+                ec.box(f"hl_p{k}{j}", (0.05, 0.34, 0.5), (qx, qy, 0.0 - j * 1.05), m["alu"], root, 0.01, rotation=(0, 0, b))
+                continue
+            ec.box(f"hl_l{k}{j}", (0.05, 0.22, 0.07), (qx, qy, 0.0 - j * 1.05), m["warm"] if j % 2 == 0 else m["cyan"], root, 0, rotation=(0, 0, b))
+    for o in mr.objs("hl_"):
+        o.hide_render = True
+
+
+def landing_pad_after(rig, root, m, d, parts, extra):
+    sp = SPECS["cargo-landing-pad"]
+    sh = sp["shift"]
+    _, c, _ = span(8)
+    x, y, R, zt = PAD_X, c + 1.5, PAD_R, PAD_T
+    P = lambda yy: mr.project(rig, root.matrix_world @ Vector((x, yy, zt)), sh)
+    hc, front = P(y), P(y - R)[1]
+    ring("zz_cap", (x, y, zt), R, 0.01, m["void"], root, v=96)
+    tube_wall("zz_out", (x, y, zt), R, 14, 0.04, m["void"], root, v=96)
+    cap, out = mr.objs("zz_cap"), mr.objs("zz_out")
+    hole, doors = mr.objs("hl_"), mr.objs(r"hd[lr]")
+    rest = [o for o in mr.objs(".*") if o not in cap + out + hole + doors]
+    with mr.only(rest, cap):                          # labbro davanti: copre la capsula che scende
+        mr.border(rig, mr.objs("pl$"), sp["frame"])
+        parts["lip"] = dict(mr.shot("lip", rig, sh), from_y=hc[1], to_y=front + 0.42)
+    for o in hole:
+        o.hide_render = False
+    n = 4 if PREVIEW else 20
+    col, glo = [], []
+    mr.border(rig, cap, sp["frame"])
+    for k in range(n):
+        t = k / (n - 1)
+        t = t * t * (3 - 2 * t)
+        for q in (-1, 1):
+            bpy.data.objects[f"dr_e{q}"].location.x = x + q * t * (R + 0.02)
+        with mr.only(hole + doors, out):              # a ogni frame: la passata luci azzera gli holdout
+            f = mr.shot(f"hatch{k:02d}", rig, sh, ("color", "glow"))
+            col += f["color"]; glo += f["glow"]
+    bpy.context.scene.render.use_border = False
+    parts["hatch"] = {"color": col, "glow": glo, "frame_shift": list(sh)}
+    extra["hatch_centre"] = hc
+    extra["hatch_front"] = front
+
+
 SPECS = {
     "steel-furnace": dict(build=fixed(A, "sf_c"), frame=(5, 6), shift=(0.6, -0.7), body_h=0.9, idle=0.0),
     "electric-furnace": dict(build=fixed(A, "ef_a"), frame=(6, 7), shift=(0.7, -0.7), body_h=0.9, idle=0.0, frames=8),
@@ -226,5 +321,5 @@ SPECS = {
     "roboport": dict(build=fixed(G, "rp_a"), frame=(8, 9), shift=(0.9, -0.9), body_h=1.1, after=roboport_after),
     "rocket-silo": dict(build=silo, frame=(13, 16), shift=(1.0, -1.5), body_h=0.6, after=silo_after, glow=False,
                         lights=[{"name": "rocket-silo-fire", "radius": 4.5, "color": [255, 170, 90], "shift": [0, 0.4]}]),
-    "cargo-landing-pad": dict(build=fixed(G, "pd_a"), frame=(12, 15), shift=(1.0, -1.5), body_h=0.6, frames=8),
+    "cargo-landing-pad": dict(build=landing_pad, frame=(12, 15), shift=(1.0, -1.5), body_h=0.6, frames=8, after=landing_pad_after),
 }

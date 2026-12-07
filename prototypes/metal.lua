@@ -280,15 +280,31 @@ entity("cargo-landing-pad", "cargo-landing-pad", function(e, s)
   e.graphics_set.picture = {{render_layer = "object", layers = {still(s.body.color), still(s.body.shadow), still(s.body.glow)}}}
   e.graphics_set.animation = s.body_anim and M.anim(s.body_anim.color, {animation_speed = 0.5}) or nil
   e.robot_door = nil
-  -- niente botole del gioco base: le capsule scendono al centro della piazzola
-  local station = e.cargo_station_parameters
-  station.giga_hatch_definitions = nil
-  for i, hatch in pairs(station.hatch_definitions) do
-    local a = i * 2.4
-    hatch.offset = {0.75 + 0.9 * math.cos(a), -1.6 + 0.6 * math.sin(a)}
-    hatch.slice_height, hatch.sky_slice_height, hatch.pod_shadow_offset = 0, -1, {0, 0}
+  -- Portello a due ante nel centro della H: il fondo (ante e pozzo) sta sotto la capsula,
+  -- il labbro anteriore del ponte sopra, cosi la capsula sparisce dietro il bordo del pozzo.
+  local station, giga = e.cargo_station_parameters, e.cargo_station_parameters.giga_hatch_definitions[1]
+  -- Il gioco chiude il portello mentre la capsula scende: le ante si muovono solo nel primo tratto
+  -- dell'animazione (l'ultimo in chiusura), quando la capsula e gia sparita.
+  local n, seq = s.hatch.color.frame_count, {}
+  for i = 1, 48 do seq[i] = math.min(i, n) end
+  giga.hatch_graphics_back = {layers = {M.anim(s.hatch.color, {frame_sequence = seq}), M.anim(s.hatch.glow, {frame_sequence = seq})}}
+  giga.hatch_render_layer_back = "cargo-hatch"
+  giga.hatch_graphics_front = still(s.lip.color, {frame_count = 1, repeat_count = #seq})
+  giga.hatch_render_layer_front = "higher-object-above"
+  local x, y, front = s.hatch_centre[1], s.hatch_centre[2], s.hatch_front
+  local base = 1.2                                   -- dal centro della capsula al suo fondo
+  for _, hatch in pairs(station.hatch_definitions) do
+    hatch.offset = {x, y - base}
+    hatch.entering_render_layer = "higher-object-under"
+    hatch.sky_slice_height = base - 0.1              -- da qui in giu la capsula passa sotto il labbro
+    hatch.slice_height = front + 0.3 - (y - base)    -- taglio nascosto dal labbro
+    hatch.travel_height = (base + 1.35 + front - y) / (1 - n / #seq)   -- punta sotto il bordo prima che le ante partano
+    hatch.hatch_opening_ticks = 140                  -- 80 nel gioco base: stessa velocita dell'arrivo
+    hatch.pod_shadow_offset = {0, 0}
+    hatch.illumination_graphic_index = nil           -- luce disegnata per la botola del gioco base
   end
 end)
+
 
 ---------------------------------------------------------------------------
 -- Lotto 3: circuiti, casse logistiche, nastri, inseritori, assemblatori
