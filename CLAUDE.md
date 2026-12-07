@@ -17,8 +17,10 @@ visivi in `docs/reference/`.
 - Il mod deve caricarsi con il solo gioco base; Space Age è opzionale.
 - Risoluzione: 64 px per tile con `scale = 0.5`, come gli sprite HR del gioco.
 - Ombre in layer separati (`draw_as_shadow = true`), parti luminose con `draw_as_glow`.
-- Stile: dettagli grandi e poco numerosi, contrasto alto. Deve leggersi a 64 px e su un
-  display 1080p (l'utente gioca spesso con occhiali AR Full HD).
+- Stile: materiale dominante metallo (acciaio, ferro, alluminio, cromature), bianco e
+  arancione solo come accenti mai predominanti; densità di dettaglio come il vanilla.
+  Deve comunque leggersi a 64 px e su un display 1080p (l'utente gioca spesso con occhiali
+  AR Full HD).
 
 ## Percorsi sul Mac (verificati il 2026-11-30)
 - Gioco: Factorio **2.1.25** versione Steam (mac-arm64), solo `base`, Space Age non installato.

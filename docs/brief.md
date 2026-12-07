@@ -477,6 +477,72 @@ Comando: `tools/build_entity.sh storage-tank`; script `tools/blender/entities/st
   basamento e volantini restano leggibili. Vetrina: serbatoio sulla linea d'acqua, si
   riempie dalla pompa; 10 serbatoi nell'inventario.
 
+### Scelte per le strutture rimaste (dal 2026-12-07)
+Per ogni struttura: tre proposte accanto al vanilla, l'utente sceglie, poi si implementano
+tutte in sequenza. Script in `tools/blender/proposals/`; le schede contengono sprite
+vanilla e restano fuori dal repository. Le proposte sono render fermi, solo verso nord:
+orientamenti, animazioni, luci e verifica in gioco arrivano con l'implementazione.
+
+Lotto 1, scelte del 2026-12-07:
+
+| Struttura | Scelta |
+|---|---|
+| Pannello solare | B rifatta, quattro file inclinate a 45° verso ovest |
+| Accumulatore | C, due condensatori con bobina |
+| Turbina a vapore | C, doppio stadio |
+| Scambiatore di calore | B, due colonne |
+| Tubo di calore | B rifatta, due alette per casella |
+| Reattore nucleare | A, cupola |
+| Pompa | C, in linea con freccia |
+| Pompa petrolio | C, testa pozzo con separatore |
+| Raffineria | B, due colonne e scambiatori |
+| Impianto chimico | A, due reattori |
+
+Lotto 2, scelte del 2026-12-07 (ultima colonna), script `lotto2_medie.py` e `lotto2_grandi.py`:
+
+| N. | Struttura | A | B | C | Scelta |
+|---|---|---|---|---|---|
+| 11 | Forno in acciaio | altoforno | camera corazzata | forno a tamburo | **C** |
+| 12 | Forno elettrico | arco elettrico | due crogioli a induzione | muffola con scambiatori | **A** |
+| 13 | Centrifuga | tre cestelli | cascata di colonne | rotore unico | **A** |
+| 14 | Laboratorio | cupola geodetica | camera bianca | camera di prova centrale | **A** |
+| 15 | Radar | parabola | antenna ad arco | pannello a schiera | **A** |
+| 16 | Trasmettitore (beacon) | guglia con isolatori | anelli orbitali | quattro piloni | **C** |
+| 17 | Roboport | torre con iride | hangar basso | alveare a due piani | **A** |
+| 18 | Lampada | faro basso | lanterna | proiettore | **C** |
+| 19 | Silo | pozzo con bracci robotici | torre di servizio | bunker ottagonale a petali | **A** |
+| 20 | Piattaforma di atterraggio | piazzola rialzata | due pozzi di raccolta | baia con carroponte | **A** |
+
+Lotto 3, scelte del 2026-12-07 (ultima colonna), script `lotto3_circuiti.py` e `lotto3_famiglie.py`.
+Le famiglie ridisegnano anche il primo livello (nastro, inseritore, assemblatore 1):
+
+| N. | Struttura | A | B | C | Scelta |
+|---|---|---|---|---|---|
+| 21 | Combinatori (4) | centralina con leggio | scheda a vista | modulo blindato | **C** |
+| 22 | Interruttore | sezionatore a lama | camera d'arco | contattore rotante | **C** |
+| 23 | Altoparlante | trombe su palo | colonna sonora | sirena a quattro vie | **C** |
+| 24 | Pannello display | leggio | totem | monitor su braccio | **C** |
+| 25 | Nastri, sdoppiatori, sotterranei (3 livelli) | gomma e frecce | piastre d'acciaio | rulli cromati | **A** |
+| 26 | Inseritori (5) | doppia piastra e pistoni | bracci tubolari | trave scatolata | **A** |
+| 27 | Assemblatori (3) | isola robotizzata | macchina a ingranaggi | pressa a colonne | **A** |
+| 28 | Casse logistiche (5) | portelli scorrevoli | telaio e iride | banda luminosa | **B** |
+
+Colori dei livelli: nastri giallo/rosso/blu con 1/2/3 frecce o fasce; inseritori grafite (a combustibile),
+giallo, blu, rosso (lungo), verde (a carico multiplo); assemblatori arancio/blu/verde.
+
+Lotto 4, scelte del 2026-12-07 (ultima colonna), script `lotto4_treni.py`. Su richiesta dell'utente:
+treni moderni e binari **monorotaia** (trave centrale bassa, convogli a cavallo della trave). Restano la
+griglia e le giunzioni del gioco: cambia solo la grafica, quindi scambi e curve vanno verificati in gioco.
+
+| N. | Struttura | A | B | C | Scelta |
+|---|---|---|---|---|---|
+| 29 | Binario monorotaia | trave d'acciaio | trave in cemento | guida magnetica | **A** |
+| 30 | Segnali (semplice e a catena) | semaforo a colonna | barre luminose | faro ad anelli | **C** |
+| 31 | Fermata | portale a mensola | totem con tabellone | banchina con pensilina | **A** |
+| 32 | Locomotiva | muso aerodinamico | motrice con motori a vista | capsula a turbina | **C** |
+| 33 | Vagone merci | carenato con tetto scorrevole | tre container | portelli a conchiglia | **A** |
+| 34 | Vagone cisterna | cisterna unica carenata | tre serbatoi a cupola | due cilindri gemelli | **B** |
+
 ### Icone (2026-12-01)
 `tools/blender/icon.py` rende l'entità a 256 px con la stessa vista del gioco, inquadrata
 sui vertici del modello e con le parti emissive accese (compresa la fiamma); `build_sheet.py`

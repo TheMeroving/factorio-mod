@@ -2,7 +2,7 @@
 
 La grafica è il veicolo principale dell'immersione: con la camera fissa lo sguardo resta
 sempre sull'impianto. Questa guida vale per ogni entità e ogni suono, nel mod e nel futuro
-gioco. Versione 0.1, da aggiornare quando una scelta viene confermata giocando.
+gioco. Versione 0.2 (2026-12-07: metallo dominante e densità del vanilla), da aggiornare quando una scelta viene confermata giocando.
 
 Riferimenti visivi in `reference/`:
 - `fabbrica_64px.png` — l'impianto alla risoluzione di gioco (il riferimento principale)
@@ -17,11 +17,20 @@ reale per i dettagli (torrette di stato, pannelli operatore, strisce di pericolo
 Non è: post-apocalittico, sporco, steampunk, cartoon.
 
 ## 2. Palette
+**Regola generale (utente, 2026-12-07): il materiale dominante è il metallo** — acciaio, ferro,
+alluminio, con cromature possibili. Bianco e arancione colorano solo alcune parti e non devono
+mai predominare: indicativamente metallo almeno il 70% della superficie visibile, arancione e
+bianco insieme non oltre il 25%. Le entità fatte prima di questa regola (carrozzerie tutte
+arancioni) vanno riviste.
+
 | Ruolo | Colore | Uso |
 | --- | --- | --- |
-| Vernice arancione | `#e8771e` | Carrozzerie delle macchine, colore identitario |
-| Vernice grigio chiaro | `#d9d6cf` | Tetti, pannelli, parti secondarie |
-| Acciaio | `#8a9097` | Parti meccaniche, telai, rulli, bulloni |
+| Acciaio satinato | `#8a9097` | Corpi, recipienti, carcasse: il materiale principale |
+| Alluminio | `#b4b8bc` | Coperture, carenature, alette, pannelli leggeri |
+| Ferro brunito | `#5b5f64` | Telai, travi, selle, flange |
+| Cromo | `#d0d4d8` lucido | Accenti: steli, aste, tubi lucidi, bordi |
+| Vernice arancione | `#e8771e` | Accento identitario: motori, coperchi, una fascia o un pannello |
+| Vernice bianca | `#d9d6cf` | Accento: quadri, calotte, pannelli secondari |
 | Metallo scuro | `#3a3e44` | Basamenti, cornici, griglie |
 | Gomma | `#1f2124` | Tappeti dei nastri, guarnizioni |
 | Cemento | `#8e8b84` | Pavimenti e fondazioni |
@@ -32,25 +41,30 @@ Non è: post-apocalittico, sporco, steampunk, cartoon.
 
 Regole:
 - I colori di stato si usano **solo** per comunicare uno stato, mai come decorazione.
-- L'arancione identifica le macchine; la logistica (nastri, tubi) resta su acciaio e scuro,
-  così le macchine emergono.
+- L'arancione identifica le macchine come accento (un elemento ben visibile per macchina), la
+  logistica (nastri, tubi) non lo usa: così le macchine emergono anche se sono di metallo.
 - Ogni famiglia di prodotti ha un colore distinguibile anche a 64 px.
 
 ## 3. Materiali
 - **Vernice:** ruvidezza media, usura leggera (variazione di tono, non graffi visibili).
-- **Acciaio:** metallico, ruvidezza bassa-media, usura minima.
+- **Acciaio e ferro:** metallici, satinati o bruniti, fughe delle lamiere e rivetti visibili,
+  bordi consumati più chiari, cavità più scure.
+- **Alluminio:** più chiaro e opaco dell'acciaio. **Cromo:** lucido, solo su parti piccole.
 - **Gomma:** opaca, quasi nera.
 - **Cemento:** opaco con leggera variazione, lastre separate da giunti.
 - L'usura è sempre sottile: l'impianto è curato. Niente ruggine, niente sporco marcato.
 
 ## 4. Forme
 - **Spigoli smussati** su tutto (bevel), nessuno spigolo vivo.
-- **Dettagli grandi e pochi:** a 64 px un dettaglio deve misurare almeno ~3 px. Bulloni
-  grandi e radi, griglie con 4 lamelle larghe, niente linee sottili tra i pannelli.
+- **Densità del vanilla (utente, 2026-12-05):** il livello di dettaglio si confronta con gli
+  sprite del gioco base, non con le nostre prime entità. Massa su tutta l'impronta, poche
+  superfici piatte vuote, molti pezzi veri: tubazioni con curve e flange bullonate, rivetti,
+  valvole, manometri, cavi, cassette, passerelle. A 64 px i singoli pezzi possono fondersi,
+  ma la silhouette e gli accenti di colore devono restare leggibili (sezione 7).
 - **Ogni macchina ha una silhouette unica** riconoscibile dal contorno: camino per le
   fornaci, ventole sul tetto per i costruttori, braccio per gli inserter.
-- **Gerarchia dei volumi:** basamento scuro, corpo arancione, tetto chiaro con gli elementi
-  funzionali (ventole, camini, tramogge).
+- **Gerarchia dei volumi:** basamento scuro, corpo di metallo, accenti arancio e bianchi sugli
+  elementi funzionali (motori, ventole, quadri, coperchi).
 - **Proporzioni:** le macchine riempiono la loro impronta lasciando un margine di ~5%.
 
 ## 5. Luce e camera
