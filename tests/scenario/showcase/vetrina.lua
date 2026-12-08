@@ -13,7 +13,7 @@ V.zones = {
   {"Circuiti e robot", 37, 60, {0, 54, 78, 67}}, {"Trivelle, casse, pali", 37, 73, {0, 68, 78, 79}},
   {"Silo", 102, 12, {86, 1, 122, 25}}, {"Centrale nucleare", 104, 42, {86, 29, 128, 53}},
   {"Solare e accumulatori", 104, 61, {86, 55, 122, 69}}, {"Stazione a tre vie", 64, 103}, {"Stazione nord", 84, -10},
-  {"Pavimenti e terreni", -31, 28},
+  {"Pavimenti e terreni", -31, 28}, {"Connettori dei circuiti", -31, 82},
 }
 
 local function S() return game.surfaces[1] end
@@ -417,6 +417,117 @@ function B.suoli()
   text("Terreni naturali e discarica", 0, 0.7); text("Pietra, cemento, raffinato", 0, 23.4)
 end
 
+-- Connettori dei circuiti: tutto collegato con filo rosso e verde. keep() accende e spegne il segnale A: meta delle
+-- strutture lavora con A = 0, meta con A = 2 (1 per filo), quindi le spie si scambiano. A sud dei suoli.
+function B.connettori()
+  local s, t, x0, y0 = S(), {}, -46, 64
+  local area = {{x0 - 2, y0 - 2}, {-14, y0 + 52}}
+  local n = s.count_entities_filtered({area = area, force = "player"})
+  if n > 0 then error("zona occupata da " .. n .. " strutture") end
+  for _, e in pairs(s.find_entities_filtered({area = area})) do if e.type ~= "character" then e.destroy() end end
+  for x = x0 - 2, -15 do for y = y0 - 2, y0 + 51 do t[#t + 1] = {name = "grass-1", position = {x, y}} end end
+  s.set_tiles(t)
+  s.destroy_decoratives({area = area})
+  local function text(str, y) rendering.draw_text({text = str, surface = s, target = {x0, y0 + y}, color = {1, 0.62, 0.25}, scale = 2}) end
+  local count = 0
+  local function join(a, b) for _, w in pairs({W.circuit_red, W.circuit_green}) do a.get_wire_connector(w, true).connect_to(b.get_wire_connector(w, true)) end end
+  local function control(e)
+    count = count + 1
+    local b = e.get_or_create_control_behavior()
+    if not b then return end
+    for _, f in pairs({"read_contents", "circuit_read_hand_contents"}) do pcall(function() b[f] = true end) end
+    pcall(function()
+      b.circuit_enable_disable = true
+      b.circuit_condition = {comparator = "=", first_signal = {type = "virtual", name = "signal-A"}, constant = count % 2 * 2}      -- 1 su ciascuno dei due fili
+    end)
+  end
+  V.signals = {}
+  local function clock(x, y)
+    local c = put("constant-combinator", x0 + x, y0 + y)
+    c.get_or_create_control_behavior().get_section(1).set_slot(1, {value = {type = "virtual", name = "signal-A", quality = "normal"}, min = 1})
+    V.signals[#V.signals + 1] = c
+    return c
+  end
+  put("electric-energy-interface", x0 + 29, y0 + 17)
+
+  text("Casse", -1.3)
+  local prev = clock(0.5, 2.5)
+  for k, name in pairs({"wooden-chest", "iron-chest", "steel-chest", "passive-provider-chest", "active-provider-chest", "storage-chest", "buffer-chest",
+                        "requester-chest", "warehouse"}) do
+    local c = put(name, x0 + 0.5 + k * 2.5 - (k * 2.5) % 1 + (k == 9 and 1 or 0), y0 + 1.5); c.insert({name = "iron-plate", count = 50})
+    join(prev, c); prev = c
+  end
+
+  text("Nastri pieni: dritti e curve", 3.7)
+  for k, tier in pairs({"", "fast-", "express-"}) do                                  -- tre anelli 7x4 in senso orario
+    local x, y, ring, belt = x0 + (k - 1) * 10 + 0.5, y0 + 5.5, {}, tier .. "transport-belt"
+    for i = 0, 5 do ring[#ring + 1] = {x + i, y, D.east} end
+    for i = 0, 2 do ring[#ring + 1] = {x + 6, y + i, D.south} end
+    for i = 0, 5 do ring[#ring + 1] = {x + 6 - i, y + 3, D.west} end
+    for i = 0, 2 do ring[#ring + 1] = {x, y + 3 - i, D.north} end
+    for i, b in pairs(ring) do ring[i] = put(belt, b[1], b[2], b[3]) end
+    for i, b in pairs(ring) do
+      for l = 1, 2 do for _, q in pairs({0.1, 0.4, 0.7}) do b.get_transport_line(l).insert_at(q, {name = l == 1 and "iron-plate" or "copper-plate"}) end end
+    end
+    local last = clock((k - 1) * 10 + 3.5, 7)
+    for _, i in pairs({1, 4, 7, 9, 10, 13, 16, 18}) do                                  -- lettura soltanto: l'anello non si ferma
+      local b = ring[i].get_or_create_control_behavior()
+      b.read_contents = true
+      join(last, ring[i]); last = ring[i]
+    end
+  end
+
+  text("Inserter affiancati", 10.7)
+  prev = clock(0.5, 13.5)
+  for k = 0, 13 do
+    local name = ({"inserter", "fast-inserter", "bulk-inserter", "burner-inserter"})[k % 4 + 1]
+    source(x0 + 2.5 + k, y0 + 12.5, {"iron-plate"}); sink(x0 + 2.5 + k, y0 + 14.5)
+    local e = put(name, x0 + 2.5 + k, y0 + 13.5, D.north)
+    if name == "burner-inserter" then e.insert({name = "coal", count = 2}) end
+    control(e); join(prev, e); prev = e
+  end
+  for k, d in pairs({D.north, D.east, D.south, D.west}) do
+    local e = put("long-handed-inserter", x0 + 17 + k * 2.5 - (k * 2.5) % 1 + 0.5, y0 + 13.5, d)
+    control(e); join(prev, e); prev = e
+  end
+  put("substation", x0 + 8, y0 + 17); put("substation", x0 + 22, y0 + 17)
+
+  text("Macchine", 17.2)
+  local rows = {
+    {"assembling-machine-1", "assembling-machine-2", "assembling-machine-3", "chemical-plant", "centrifuge", "lab"},
+    {"stone-furnace", "steel-furnace", "electric-furnace", "accumulator", "radar", "storage-tank"},
+    {"electric-mining-drill", "burner-mining-drill", "pumpjack", "pump", "splitter", "programmable-speaker"},
+    {{"boiler", D.north}, {"boiler", D.east}, {"boiler", D.south}, {"heat-exchanger", D.north}, {"heat-exchanger", D.east}, {"heat-exchanger", D.south}},
+  }
+  for j, list in pairs(rows) do
+    local y = y0 + 20 + (j - 1) * 5
+    prev = clock(0.5, 20 + (j - 1) * 5 + 2.5)
+    for k, n in pairs(list) do
+      local name, d = type(n) == "table" and n[1] or n, type(n) == "table" and n[2] or D.north
+      local q, x = prototypes.entity[name], x0 + (k - 1) * 5 + 2
+      local w, h = q.tile_width, q.tile_height
+      if d == D.east then w, h = h, w end
+      x, y = math.floor(x) + (w % 2) / 2 + 0.0, y0 + 20 + (j - 1) * 5 + (h % 2) / 2
+      if q.type == "mining-drill" then
+        if name == "pumpjack" then s.create_entity({name = "crude-oil", position = {x, y}, amount = 3e6})
+        else for a = -1, 1 do for b = -1, 1 do s.create_entity({name = "iron-ore", position = {x + a, y + b}, amount = 1e6}) end end end
+      end
+      local e = put(name, x, y, d)
+      if e.get_fuel_inventory() then e.insert({name = "coal", count = 20}) end
+      control(e); join(prev, e); prev = e
+    end
+    if j % 2 == 1 then for _, x in pairs({5, 15, 25}) do put("substation", x0 + x, y0 + 20 + (j - 1) * 5 + 3) end end
+  end
+
+  text("Grandi", 38.2)
+  prev = clock(0.5, 46.5)
+  for k, n in pairs({{"oil-refinery", 4.5}, {"roboport", 12}, {"nuclear-reactor", 19.5}}) do
+    local e = put(n[1], x0 + n[2], y0 + 42 + (n[1] == "roboport" and 0 or 0.5))
+    control(e); join(prev, e); prev = e
+  end
+  put("substation", x0 + 8, y0 + 46)
+end
+
 ---------------------------------------------------------------------------
 function V.build()
   local s, box = S(), {{-40, -40}, {170, 140}}
@@ -438,14 +549,14 @@ function V.build()
   local f = game.forces.player
   f.research_all_technologies()
   f.chart(s, box)
-  for _, n in pairs({"macchine", "chimica", "laboratori", "nastri", "circuiti", "robot", "trivelle", "silo", "nucleare", "vapore", "solare", "treni", "suoli"}) do
+  for _, n in pairs({"macchine", "chimica", "laboratori", "nastri", "circuiti", "robot", "trivelle", "silo", "nucleare", "vapore", "solare", "treni", "suoli", "connettori"}) do
     try(n, B[n])
   end
   for _, z in pairs(V.zones) do
     if z[4] then rendering.draw_text({text = z[1], surface = s, target = {z[4][1] + 0.5, z[4][2] - 1.1}, color = {1, 0.62, 0.25}, scale = 2}) end
     f.add_chart_tag(s, {position = {z[2], z[3]}, text = z[1]})
   end
-  storage.v = {burner = V.burner, burners = V.burners, switch = V.switch, chests = V.chests, yard = V.yard, silo = V.silo, pad = V.pad, locos = V.locos, accu = V.accu, launches = 0}
+  storage.v = {burner = V.burner, burners = V.burners, switch = V.switch, chests = V.chests, yard = V.yard, silo = V.silo, pad = V.pad, locos = V.locos, accu = V.accu, signals = V.signals, launches = 0}
 end
 
 -- Ogni due secondi: quello che le casse infinite non fanno.
@@ -456,6 +567,9 @@ function V.keep()
   for _, b in pairs(v.burners or {}) do if b.valid and b.get_fuel_inventory().get_item_count() < 3 then b.insert({name = "coal", count = 5}) end end
   for _, b in pairs(S().find_entities_filtered({name = "burner-inserter"})) do if b.get_fuel_inventory().is_empty() then b.insert({name = "coal", count = 2}) end end
   for _, l in pairs(v.locos or {}) do if l.valid and l.get_fuel_inventory().get_item_count() < 2 then l.insert({name = "nuclear-fuel", count = 1}) end end
+  for _, c in pairs(v.signals or {}) do
+    if c.valid and game.tick % 240 == 0 then local b = c.get_or_create_control_behavior(); b.enabled = not b.enabled end
+  end
   if v.switch and v.switch.valid and game.tick % 240 == 0 then v.switch.power_switch_state = not v.switch.power_switch_state end
   -- casse logistiche: chi da resta pieno, chi riceve si svuota
   for _, c in pairs(v.chests or {}) do
@@ -514,7 +628,7 @@ function V.start(p)
   V.build()
   for _, it in pairs(KIT) do try("inventario " .. it[1], function() p.insert({name = it[1], count = it[2]}) end) end
   try("pannello", function() V.gui(p) end)
-  try("camera", function() p.teleport({40, 18}); p.zoom = 0.8 end)
+  try("camera", function() p.teleport({-31, 76}); p.zoom = 1 end)
   p.print("Vetrina: tutto al lavoro. WASD per muoversi, rotella per lo zoom, pannello a sinistra per cambiare zona.")
   for _, err in pairs(V.errors) do p.print("[errore] " .. err) end
 end
