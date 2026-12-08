@@ -687,8 +687,12 @@ C fondazioni modulari. Scelta: **B**.
   (0,93-1,02).
 - **Vetrina:** nuova zona "Pavimenti e terreni" (terreni affiancati, pavimenti, colori, lago con i moli); controllata con
   `showcase-check` fino a 1.800 tick, nessun errore.
-- **Non verificato:** prestazioni (Fase 5), Space Age, icone nel menu (viste solo come oggetti a terra).
-- **Ancora del gioco:** icone del mattone di pietra e della discarica.
+- **Mattone e discarica (2026-12-08):** icone nuove da `tools/blender/item_icons.py` (tre blocchi di pietra impilati; cassone
+  d'acciaio colmo di terra e sassi). Viste in gioco con quelle dei cementi: a terra, sui nastri, in una cassa, nell'inventario e
+  nel menu di crafting, su 1x. Le due strisce (cemento e raffinato) nel menu si distinguono poco:
+  viste tre alternative, scelto di lasciare quelle attuali.
+- **Non verificato:** Space Age.
+- **Ancora del gioco:** immagine della tecnologia della discarica.
 
 ### Rocce (2026-12-08)
 Tre proposte per alberi, rocce e minerali (`proposals/natura.py`, schede con `natura_tavola.py`): A sobrio, B rigoglioso,
