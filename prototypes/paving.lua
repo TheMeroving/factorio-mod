@@ -56,7 +56,8 @@ for _, hazard in pairs({"hazard-concrete", "refined-hazard-concrete"}) do
   end
 end
 
-for _, name in pairs({"concrete", "hazard-concrete", "refined-concrete", "refined-hazard-concrete"}) do
+-- Icone: cementi da paving.py, mattone e discarica da tools/blender/item_icons.py.
+for _, name in pairs({"stone-brick", "landfill", "concrete", "hazard-concrete", "refined-concrete", "refined-hazard-concrete"}) do
   local item = data.raw.item[name]
   if item then item.icon, item.icon_size, item.icons = "__industrial-reskin__/graphics/icons/" .. name .. ".png", 64, nil end
 end
