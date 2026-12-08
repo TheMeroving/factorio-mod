@@ -514,3 +514,8 @@ require("prototypes/paving")
 -- 11. Alberi (prototypes/trees.lua).
 ---------------------------------------------------------------------------
 require("prototypes/trees")
+
+---------------------------------------------------------------------------
+-- 12. Connettori dei circuiti (prototypes/circuits.lua).
+---------------------------------------------------------------------------
+require("prototypes/circuits")

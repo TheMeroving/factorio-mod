@@ -19,9 +19,7 @@ warehouse.inventory_size = 400
 warehouse.fast_replaceable_group = nil
 warehouse.water_reflection = nil
 warehouse.icon_draw_specification = {scale = 1.5}
--- Niente rete dei circuiti per ora: il connettore della cassa e pensato per 1x1.
-warehouse.circuit_connector = nil
-warehouse.circuit_wire_max_distance = nil
+-- Rete dei circuiti come le casse; la centralina la posiziona prototypes/circuits.lua.
 warehouse.damaged_trigger_effect = nil
 
 data:extend({
