@@ -691,6 +691,54 @@ C fondazioni modulari. Scelta: **B**.
 - **Non verificato:** prestazioni (Fase 5), Space Age, icone nel menu (viste solo come oggetti a terra).
 - **Ancora del gioco:** icone del mattone di pietra e della discarica.
 
+### Rocce (2026-12-08)
+Tre proposte per alberi, rocce e minerali (`proposals/natura.py`, schede con `natura_tavola.py`): A sobrio, B rigoglioso,
+C minerale. Per le rocce scelta la **A** (blocchi spaccati, grigi e color sabbia). Alberi e minerali proposti giudicati
+troppo simili al vanilla: vedi le due sezioni seguenti.
+
+- **Modelli** (`tools/blender/rocks.py`): 128 varianti, quante ne ha il gioco per ciascuno degli otto tipi, dal masso
+  enorme al sassolino; stessa gamma di misure del vanilla, collisioni invariate. In tutto 5 MB.
+- **Prototipi** (`prototypes/terrain.lua`): `pictures` di entità e decorativi accetta un foglio solo o un elenco di sprite
+  (non `sheets`): si usa l'elenco. Ombra a parte per i tre tipi grandi, dentro lo sprite per i sassi, come nel gioco.
+- **Icone** e colore sulla mappa nuovi per i tre tipi grandi.
+- **Verificato** con `rocks-check`: dump e caricamento senza errori; le 52 varianti grandi una per una, riquadri di collisione (big-rock),
+  sassi, accanto alle strutture, notte, mappa naturale a confronto con lo stesso seme senza mod.
+- **Non verificato:** icone nel menu, schegge quando si rompe una roccia (restano quelle del gioco), Space Age.
+
+### Giacimenti (2026-12-08)
+Secondo giro di proposte (D, E, F): scelta la **F**, lastre di minerale quasi a filo del suolo.
+
+- **Come sceglie il gioco:** nel foglio di `stages` le colonne sono le varianti e le righe gli stadi; la variante di ogni
+  casella è casuale (provato con un foglio numerato), quindi un disegno continuo su più caselle non si può fare.
+- **Modelli** (`tools/blender/ores.py`): 16 varianti per 8 stadi. Tutte riempiono la stessa sagoma irregolare, che si
+  incastra con se stessa; dentro le lastre cambiano e alcune, sciolte, coprono le giunzioni. Impoverendosi il giacimento
+  perde lastre. Serve `randomize_visual_position = false`. Ferro, rame, carbone, pietra, uranio (con bagliore) e greggio.
+- **Greggio:** pozza nera fra pietre, 4 varianti; bolle e fumo restano quelli del gioco.
+- **Verificato** con `ores-check`, con e senza mod: dump e caricamento senza errori; tutti gli stadi su quattro terreni,
+  con trivella, nastro e palo sopra, di notte, greggio con e senza pompa, giacimenti naturali (stesso seme). L'erba che
+  cresce sui giacimenti c'è anche nel vanilla.
+- **Non verificato:** uranio in un giacimento naturale (non c'è nella mappa di prova), Space Age.
+
+### Alberi (2026-12-08)
+Proposte A-F non scelte; al terzo giro (G tropicale, H deserto, I metallo) scelte **G e H insieme**: piante tropicali dove
+è umido, del deserto dove è secco.
+
+- **Modelli** (`tools/blender/trees.py`): 12 specie vive e 5 morte, 8 varianti l'una, con ceppi e icone. 48 MB (la cartella
+  degli alberi del gioco: 40). Rigenerarle tutte richiede circa 24 minuti.
+- **Assegnazione** (`prototypes/trees.lua`): ogni tipo del gioco ha già la sua fascia di umidità e temperatura, quindi basta
+  cambiare la grafica; la generazione della mappa non si tocca. Bagnato: bambù, banano, palma da cocco. Umido: palma a
+  ventaglio, areca, dattero. Medio: agave, yucca, fico d'India. Secco: ocotillo, euforbia, saguaro.
+- **Inquinamento:** quattro stadi come nel gioco. Le palme perdono le foglie; i cactus si seccano grazie al tronco a 4 frame.
+  Il grigio dell'ultimo stadio agisce solo sulle foglie, quindi i cactus non ingrigiscono.
+- **Restano del gioco:** riflessi nell'acqua, suoni, particelle delle foglie (tolte ai cactus).
+- **Verificato** con `trees-check`: dump e caricamento senza errori; tutte le varianti, stadi, ceppi, accanto alle strutture,
+  notte, vento, mappa naturale e mappa arida a confronto con lo stesso seme senza mod.
+- **Ombre mancanti una volta:** in un giro tre palme spezzate erano senza ombra; il foglio è corretto e al giro dopo c'erano
+  tutte. Causa non accertata.
+- **Prestazioni** con rocce, giacimenti e alberi nuovi: vedi Fase 5.
+- **Non verificato:** icone nei menu, `tree-06-brown` in una mappa naturale (non cresce in quelle di prova; visto solo nei
+  campioni), Space Age.
+
 ### Icone (2026-12-01)
 `tools/blender/icon.py` rende l'entità a 256 px con la stessa vista del gioco, inquadrata
 sui vertici del modello e con le parti emissive accese (compresa la fiamma); `build_sheet.py`
@@ -737,6 +785,9 @@ fisso), lanciato senza il mod: manca quindi il magazzino, che esiste solo nel mo
   variazione fra un giro e l'altro: nessun rallentamento, non un miglioramento dimostrato.
 - Memoria video stimata dal gioco: 1616 MB V, 1548 MB M. Avvio fino a "Factorio initialised": 6,0 s V, 6,1 s M.
 - Simulazione (`--benchmark`, 6000 tick, 6 giri): circa 0,165 ms per tick V, 0,167 M.
+- **Vista natura rimisurata con rocce, giacimenti e alberi nuovi** (3 giri alternati): GPU 6,10 ms V, 5,94 M; memoria 2485 MB
+  V, 2415 M; memoria video stimata 1616 MB V, 1550 M. Il primo giro M ha dato 3,17 ms, fuori serie rispetto agli altri due
+  (5,94 e 5,97): da non leggere come un guadagno. Le altre tre viste non sono state rimisurate.
 - **Cosa pesa di più nella grafica:** i treni, 322 dei 436 milioni di pixel di `graphics/` (74%): locomotiva 182, vagone
   merci 84, vagone cisterna 57. Terreni e pavimenti 29. Il totale in memoria resta comunque sotto il vanilla.
 - **Problema trovato e corretto: script dei fili** (`scripts/wires.lua`). A ogni palo posato si ripercorreva tutta la rete in
@@ -771,7 +822,6 @@ finestra si chiude da sola. Regola proposta, da verificare in gioco caso per cas
 
 ## Fasi successive (non ora)
 - Restyling della UI tramite `gui-style` e schermata dei tier personalizzata.
-- Alberi, rocce e minerali.
 - Meccaniche alla Captain of Industry via script (colonia, lavoratori, manutenzione),
   eseguite a intervalli lenti e a lotti per non pesare sulle prestazioni.
 
