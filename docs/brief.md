@@ -338,8 +338,7 @@ colore e ombra, icone nella sezione 5).
 Entità nuova del mod (`data.lua`): contenitore `warehouse` 3×3 da **400 slot**, copia della
 cassa d'acciaio (suoni, resistenze) con 1000 di salute; ricetta 40 acciaio + 20 mattoni +
 10 ingranaggi (5 s), sbloccata da **Lavorazione dell'acciaio**; nomi in `locale/en` e
-`locale/it` ("Magazzino"). Per ora **senza rete dei circuiti** (il connettore vanilla è per
-1×1; da aggiungere se serve).
+`locale/it` ("Magazzino"). Dal 2026-12-08 si collega alla rete dei circuiti come le casse.
 Comando: `tools/build_entity.sh warehouse`; modello in `tools/blender/entities/warehouse.py`:
 basamento di cemento, capannone scuro con montanti d'acciaio, tetto chiaro nervato con due
 sfiati, portone a serranda con cornice a strisce, pannello azzurro.
@@ -591,8 +590,8 @@ god mode: automobile, carro armato, spidertron) né per il combattimento (torret
 vagone d'artiglieria).
 
 **Ancora del gioco base (controllato sul dump il 2026-12-07).** Le altre strutture costruibili in partita sono tutte nostre.
-Restano connettori dei circuiti e lettore dei
-nastri, resti delle strutture distrutte, binari vecchi (`legacy-*`) e oggetti solo da editor. Memoria: i fogli dei treni
+Restano (connettori dei circuiti fatti il 2026-12-08) i
+resti delle strutture distrutte, binari vecchi (`legacy-*`) e oggetti solo da editor. Memoria: i fogli dei treni
 pesano 92 MB su 134 MB di `graphics/`, da misurare nella Fase 5.
 
 ### Lotto 5: entità dei primi lotti rifatte in metallo (2026-12-07)
@@ -738,6 +737,28 @@ Proposte A-F non scelte; al terzo giro (G tropicale, H deserto, I metallo) scelt
 - **Prestazioni** con rocce, giacimenti e alberi nuovi: vedi Fase 5.
 - **Non verificato:** icone nei menu, `tree-06-brown` in una mappa naturale (non cresce in quelle di prova; visto solo nei
   campioni), Space Age.
+
+### Connettori dei circuiti (2026-12-08)
+Il gioco usa una scatoletta gialla universale, messa in punti pensati per i suoi modelli: sui nostri finiva a mezz'aria o
+sopra valvole e vetri. Ora ogni struttura ha un suo punto di montaggio.
+
+- **Modelli** (`tools/blender/connectors.py`, fogli con `tools/sheets/connectors.py`, 0,3 MB): centralina d'acciaio con coperchio
+  arancio, isolatori con cappuccio rosso e verde, spia di stato e spia di lettura; versioni da piano, da parete e a cavallo
+  dei tubi. Sui nastri un portale di lettura con fascio ciano (7 forme per 4 combinazioni di fili).
+- **Prototipi** (`prototypes/circuits.lua`): tabella dei punti per struttura e verso. Il gioco condivide la stessa tabella fra
+  strutture diverse (caldaia e scambiatore): va sostituita, non modificata. Le ombre stanno sotto le strutture, quindi sui piani
+  delle macchine l'ombra di contatto è dipinta nello sprite. Le altre strutture con la scatoletta del gioco (torrette, mura,
+  caricatori) ricevono la centralina da parete nello stesso punto.
+- **Magazzino** collegabile ai circuiti (prima era escluso).
+- **Piazzola:** tolti i raccordi per i moduli di carico di Space Age, che lasciavano pezzi del gioco sul bordo. Con Space Age
+  restano.
+- **Verificato** con `circuits-check` (58 righe, tutti i versi, 16 giunzioni dei tubi, nastri dritti, curvi e con immissioni, spia
+  verde e rossa, lettura, notte; stesso scenario senza mod): dump e caricamento senza errori; il magazzino trasmette il
+  contenuto. `pad-check` e `showcase-check` senza errori.
+- **Vetrina:** nuova zona "Connettori dei circuiti", dove ora parte la vista; un segnale alternato scambia le spie ogni 4 secondi.
+  Provandola, le centraline dei bracci finivano dietro una cassa messa a sud: spostate di lato e più in alto. `circuits-check`
+  e `showcase-check` rilanciati dopo lo spostamento, senza errori.
+- **Non verificato:** torrette, mura e caricatori con la centralina generica, Space Age.
 
 ### Icone (2026-12-01)
 `tools/blender/icon.py` rende l'entità a 256 px con la stessa vista del gioco, inquadrata
