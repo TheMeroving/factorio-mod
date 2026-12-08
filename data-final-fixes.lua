@@ -509,3 +509,8 @@ require("prototypes/terrain")
 -- 10. Pavimentazioni (prototypes/paving.lua).
 ---------------------------------------------------------------------------
 require("prototypes/paving")
+
+---------------------------------------------------------------------------
+-- 11. Alberi (prototypes/trees.lua).
+---------------------------------------------------------------------------
+require("prototypes/trees")
