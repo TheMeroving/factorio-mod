@@ -93,3 +93,7 @@ Blender -b -P tools/blender/item_icons.py
 
 The art direction is described in [`docs/style-guide.md`](docs/style-guide.md). The development log
 (in Italian) is in [`docs/brief.md`](docs/brief.md).
+
+## License
+
+MIT, see [`LICENSE`](LICENSE).
