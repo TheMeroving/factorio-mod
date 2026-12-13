@@ -3,7 +3,11 @@
   "version": "0.0.1",
   "title": "Industrial Reskin",
   "author": "meroving",
-  "description": "Grafica industriale dettagliata a 64 px per tile, gioco pacifico e senza personaggio.",
+  "homepage": "https://github.com/TheMeroving/factorio-mod",
+  "description": "Detailed industrial graphics at 64 px per tile for every buildable structure, rendered from original Blender models. Peaceful game without enemies, played without a character.",
   "factorio_version": "2.1",
-  "dependencies": ["base >= 2.1.0", "? space-age"]
+  "dependencies": [
+    "base >= 2.1.0",
+    "? space-age"
+  ]
 }

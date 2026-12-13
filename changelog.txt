@@ -1,0 +1,12 @@
+---------------------------------------------------------------------------------------------------
+Version: 0.0.1
+Date: 2026-12-14
+  Features:
+    - New graphics for every buildable structure of the base game, rendered from original Blender models at 64 px per tile.
+    - Monorail track, signals, train stop, locomotive and wagons.
+    - Natural terrain, rocks, ore fields, trees, and stone, concrete and refined concrete floors.
+    - Circuit connection boxes and belt reading gates placed for each new model.
+    - Warehouse: a 3x3 storage building with 400 slots.
+    - No enemies: biters, spawners and worms are not generated; military research and recipes are hidden.
+    - No character: the player uses the god controller.
+    - Each electric pole shows only one visible wire; the other connections stay active.

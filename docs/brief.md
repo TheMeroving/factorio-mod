@@ -782,6 +782,15 @@ una posa 3D apposta (braccio alzato, pinza aperta).
   ancora disponibili (granata, lanciarazzi, armature, ecc.).
 - **API 2.1:** `LuaPlayer.set_quick_bar_slot(pagina, slot, oggetto)` (tre argomenti).
 
+### Pacchetto per il portale (2026-12-14)
+Licenza MIT (`LICENSE`), `info.json` in inglese con `homepage`, `changelog.txt`, `thumbnail.png` (144x144, dal silo
+della vetrina). `tools/package.sh` crea `build/industrial-reskin_<versione>.zip` con i soli file del gioco presi da git:
+niente strumenti, test, documenti e `.json` degli sprite. Testi per la pagina in `docs/portal.md`.
+- **Verificato:** zip da 225 MB e 1.345 file; caricato da una cartella di mod che conteneva solo lo zip, con lo scenario
+  della vetrina: nessun errore, nessuno sprite mancante, scatti uguali a quelli del mod collegato.
+- **Non verificato:** caricamento sul portale (lo fa l'utente) ed eventuali limiti di dimensione; Space Age; aggiunta a un
+  salvataggio esistente.
+
 ## Fase 4 — Scenario di test
 - Scenario in `tests/scenario/` che piazza le entità in tutte le direzioni, le fa lavorare e
   chiama `game.take_screenshot` a tick diversi (per controllare le animazioni).

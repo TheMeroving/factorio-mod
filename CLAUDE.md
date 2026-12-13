@@ -51,6 +51,8 @@ tools/blender/           # script Python che generano modelli e render
 tools/sheets/            # assemblaggio sprite sheet (PIL)
 tests/scenario/          # scenario di test con screenshot automatici
 docs/brief.md
+docs/portal.md           # testi per mods.factorio.com
+tools/package.sh         # crea lo zip per il portale in build/
 ```
 
 ## Ciclo di verifica (obbligatorio a ogni modifica)
